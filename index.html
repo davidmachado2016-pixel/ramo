@@ -463,7 +463,7 @@ body.pm .nd:not(.fold) .fd,body.pm .rz,body.pm .bz{display:none!important}
       <tr><td>Arrastar uma ideia</td><td>Solte em qualquer lugar e ela fica ali, com tudo o que sai dela</td></tr>
       <tr><td>Soltar sobre outra ideia</td><td>Vira filha dela; nas bordas de cima ou de baixo, muda só a ordem</td></tr>
       <tr><td>Arrastar a ideia central</td><td>Move só a ideia central; os ramos ficam onde estão</td></tr>
-      <tr><td>Varinha (no alto, à direita)</td><td>Organiza o mapa no formato de uma folha A4 deitada: ramos em volta da ideia central, equilibrados dos dois lados, com espaços iguais e sem as posições manuais (dá para desfazer)</td></tr>
+      <tr><td>Varinha (no alto, à direita)</td><td>Organiza o mapa no formato de uma folha A4 deitada, com o conteúdo distribuído em volta da ideia central. Se da ideia central sai uma sequência de ideias, elas formam uma coluna no meio e o resto se espalha dos dois lados. Desfaz as posições manuais (dá para desfazer)</td></tr>
     </table>
   </div>
 </div>
@@ -526,7 +526,7 @@ function cleanMap(raw){
     const id = okId(oid, 'n') ? oid : uid();
     const text = typeof s.text === 'string' && s.text.trim() ? s.text.slice(0, 2000) : 'Sem texto';
     const n = {id, p, kids: [], text};
-    if(d === 1 && (s.side === 'l' || s.side === 'r')) n.side = s.side;
+    if(d >= 1 && (s.side === 'l' || s.side === 'r')) n.side = s.side;
     if(Number.isInteger(s.color) && s.color >= 0 && s.color < PAL) n.color = s.color;
     if(s.auto && n.color != null) n.auto = true;
     if(SHAPES.includes(s.shape)) n.shape = s.shape;
@@ -729,12 +729,49 @@ function colorOf(N, id){
 function countDesc(N, id){ let c = 0; for(const k of N[id].kids) c += 1 + countDesc(N, k); return c; }
 function isDesc(N, a, b){ for(let x = N[b]; x && x.p; x = N[x.p]) if(x.p === a) return true; return false; }
 
+/* organizado: quando da ideia central sai uma sequência de ideias (um "tronco") antes de o mapa se abrir,
+   essas ideias formam uma coluna no meio e tudo o que sai delas (os "raios") é distribuído em volta */
+function trunkOf(m, on){
+  const N = m.nodes, T = [m.root];
+  if(!(on || (m.fit && m.fit.a))) return T;
+  const memo = new Map(), size = id => { if(memo.has(id)) return memo.get(id); const n = N[id]; let c = 1; if(!n.fold || id === m.root) for(const k of n.kids) c += size(k); memo.set(id, c); return c; };
+  let x = m.root;
+  while(T.length < 6){
+    const kids = N[x].kids;
+    if(!kids.length) break;
+    let tot = 0, best = kids[0];
+    for(const k of kids){ tot += size(k); if(size(k) > size(best)) best = k; }
+    if(size(best) < 0.7 * tot || N[best].fold || !N[best].kids.length) break;
+    T.push(best); x = best;
+  }
+  return T;
+}
+function spokesOf(m, T){ const S = new Set(T), out = []; T.forEach((t, i) => { for(const k of m.nodes[t].kids) if(!S.has(k)) out.push({k, t, d: i + 1}); }); return out; }
+/* como desenhar a ligação até uma ideia: na coluna do meio, de cima para baixo; dos raios até a coluna, contornando a coluna */
+function linkOpt(lay, pid, id){
+  if(!lay || !lay.TS || lay.T.length < 2 || !lay.TS.has(pid)) return null;
+  return lay.TS.has(id) ? {v: true} : {via: lay.via};
+}
+
 /* layout equilibrado: ramos à direita e à esquerda, cada subárvore numa faixa própria */
 function computeLayout(m, sizeOf){
   const N = m.nodes, P = new Map(), H = new Map(), CH = new Map(), vis = [];
+  const T = trunkOf(m), TS = new Set(T), multi = T.length > 1;
   const rs = sizeOf(m.root, 0);
   P.set(m.root, {x: -rs.w / 2, y: -rs.h / 2, w: rs.w, h: rs.h, d: 0, side: null});
   vis.push(m.root);
+  /* a coluna do meio: a ideia central e o tronco logo abaixo dela, todos centralizados */
+  let colW = rs.w, colTop = -rs.h / 2, colBot = rs.h / 2;
+  if(multi){
+    const ss = T.map((id, i) => i ? sizeOf(id, i) : rs), tot = ss.reduce((t, z) => t + z.h, 0) + 28 * (T.length - 1);
+    let y = -tot / 2;
+    T.forEach((id, i) => {
+      if(i){ P.set(id, {x: -ss[i].w / 2, y, w: ss[i].w, h: ss[i].h, d: i, side: 'c'}); vis.push(id); }
+      else P.get(id).y = y;
+      y += ss[i].h + 28;
+    });
+    colW = Math.max(...ss.map(z => z.w)); colTop = -tot / 2; colBot = tot / 2;
+  }
   const measure = (id, d, side) => {
     const n = N[id], s = sizeOf(id, d);
     P.set(id, {x: 0, y: 0, w: s.w, h: s.h, d, side});
@@ -758,29 +795,32 @@ function computeLayout(m, sizeOf){
     const ne = p.side === 'r' ? p.x + p.w + gapX(m, p.d) : p.x - gapX(m, p.d);
     for(const k of n.kids){ place(k, ne, y + H.get(k) / 2); y += H.get(k) + gapY(m, p.d + 1, p.side); }
   };
+  const spokes = spokesOf(m, T);
   for(const sd of ['r', 'l']){
-    const ids = N[m.root].kids.filter(k => (N[k].side === 'l' ? 'l' : 'r') === sd);
+    const ids = spokes.filter(z => (N[z.k].side === 'l' ? 'l' : 'r') === sd);
     if(!ids.length) continue;
     let t = 0;
-    ids.forEach((k, i) => { t += measure(k, 1, sd) + (i ? gapY(m, 1, sd) : 0); });
+    ids.forEach((z, i) => { t += measure(z.k, z.d, sd) + (i ? gapY(m, 1, sd) : 0); });
     let y = -t / 2;
-    const edge = sd === 'r' ? rs.w / 2 + gapX(m, 0) : -(rs.w / 2 + gapX(m, 0));
-    for(const k of ids){ place(k, edge, y + H.get(k) / 2); y += H.get(k) + gapY(m, 1, sd); }
+    const edge = sd === 'r' ? colW / 2 + gapX(m, 0) : -(colW / 2 + gapX(m, 0));
+    for(const z of ids){ place(z.k, edge, y + H.get(z.k) / 2); y += H.get(z.k) + gapY(m, 1, sd); }
   }
-  /* organizado: cada ramo principal fica o mais perto possível da ideia central, formando um anel em volta dela.
-     Os de cima ficam logo acima dela e abrem as ideias para cima; os de baixo, para baixo; os do meio, na altura dela */
+  /* organizado: cada raio fica o mais perto possível da ideia de onde sai, formando um anel em volta do centro.
+     Os de cima abrem as ideias para cima; os de baixo, para baixo; os do meio ficam na altura de onde saem */
   if(m.fit && m.fit.a){
-    const tops = N[m.root].kids.filter(k => P.has(k)), E0 = rs.w / 2 + gapX(m, 0), gmin = 18, rt = -rs.h / 2 - 12, rb = rs.h / 2 + 12, ring = [];
-    for(const k of tops){
-      const p = P.get(k), cy = p.y + p.h / 2, hh = H.get(k), top = cy - hh / 2, bot = cy + hh / 2;
-      const ny = Math.min(Math.max(0, top + p.h / 2), bot - p.h / 2);
+    const E0 = colW / 2 + gapX(m, 0), Emin = multi ? colW / 2 + 18 : 18, ring = [];
+    for(const z of spokes){
+      const p = P.get(z.k);
+      if(!p) continue;
+      const pp = P.get(z.t), ty = pp.y + pp.h / 2, cy = p.y + p.h / 2, hh = H.get(z.k), top = cy - hh / 2, bot = cy + hh / 2;
+      const ny = Math.min(Math.max(ty, top + p.h / 2), bot - p.h / 2);
       p.y = ny - p.h / 2;
-      ring.push({k, p, ny, free: !(bot > rt && top < rb)});
+      ring.push({k: z.k, p, ny, free: !(bot > colTop - 12 && top < colBot + 12)});
     }
-    const B = Math.max(rs.h, ...ring.map(r => Math.abs(r.ny))) * 1.06;
+    const B = Math.max(rs.h, (colBot - colTop) / 2, ...ring.map(r => Math.abs(r.ny))) * 1.06;
     for(const {k, p, ny, free} of ring){
       if(!free) continue;
-      const dx = E0 - (gmin + (E0 - gmin) * Math.sqrt(Math.max(0, 1 - (ny / B) ** 2)));
+      const dx = E0 - (Emin + (E0 - Emin) * Math.sqrt(Math.max(0, 1 - (ny / B) ** 2)));
       if(dx < 1) continue;
       const sx = p.side === 'r' ? -dx : dx;
       (function mv(id){ P.get(id).x += sx; const n = N[id]; if(n.fold) return; for(const c of n.kids) if(P.has(c)) mv(c); })(k);
@@ -790,24 +830,33 @@ function computeLayout(m, sizeOf){
   const shift = (id, ax, ay) => {
     const n = N[id], p = P.get(id);
     if(!p) return;
-    const ox = ax + (Number(n.mx) || 0), oy = ay + (Number(n.my) || 0), root = id === m.root;
+    const ox = ax + (Number(n.mx) || 0), oy = ay + (Number(n.my) || 0), alone = TS.has(id);
     p.x += ox; p.y += oy;
-    if(!root && n.fold) return;
-    for(const k of n.kids) shift(k, root ? 0 : ox, root ? 0 : oy);
+    if(!alone && n.fold) return;
+    for(const k of n.kids) shift(k, alone ? 0 : ox, alone ? 0 : oy);
   };
   shift(m.root, 0, 0);
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for(const id of vis){ const p = P.get(id); x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x + p.w); y1 = Math.max(y1, p.y + p.h); }
-  return {P, H, vis, b: {x0, y0, x1, y1}};
+  return {P, H, vis, b: {x0, y0, x1, y1}, T, TS, via: colW / 2 + 10};
 }
-function linkD(a, ad, ash, b, bd, bsh){
+function linkD(a, ad, ash, b, bd, bsh, o){
+  const f = v => Math.round(v * 10) / 10;
+  if(o && o.v){
+    const sx = a.x + a.w / 2, sy = a.y + a.h, ex = b.x + b.w / 2, ey = b.y, my = (sy + ey) / 2;
+    return `M${f(sx)},${f(sy)}C${f(sx)},${f(my)} ${f(ex)},${f(my)} ${f(ex)},${f(ey)}`;
+  }
   const right = b.x + b.w / 2 >= a.x + a.w / 2;
-  let sx, sy;
+  let sx, sy, pre = '';
   if(ad === 0){ sx = a.x + a.w / 2; sy = a.y + a.h / 2; }
   else { sx = right ? a.x + a.w : a.x; sy = ash === 'line' ? a.y + a.h - 1 : a.y + a.h / 2; }
-  const ex = right ? b.x : b.x + b.w, ey = bsh === 'line' ? b.y + b.h - 1 : b.y + b.h / 2, mx = (sx + ex) / 2;
-  const f = v => Math.round(v * 10) / 10;
-  return `M${f(sx)},${f(sy)}C${f(mx)},${f(sy)} ${f(mx)},${f(ey)} ${f(ex)},${f(ey)}`;
+  const ex = right ? b.x : b.x + b.w, ey = bsh === 'line' ? b.y + b.h - 1 : b.y + b.h / 2;
+  if(o && o.via){
+    const vx = a.x + a.w / 2 + (right ? o.via : -o.via);
+    if(right ? vx > sx && vx < ex : vx < sx && vx > ex){ pre = `M${f(sx)},${f(sy)}H${f(vx)}`; sx = vx; }
+  }
+  const mx = (sx + ex) / 2;
+  return `${pre || `M${f(sx)},${f(sy)}`}C${f(mx)},${f(sy)} ${f(mx)},${f(ey)} ${f(ex)},${f(ey)}`;
 }
 
 /* tamanhos estimados (só para as miniaturas da tela inicial) */
@@ -839,7 +888,7 @@ function preview(m, big){
     const n = N[id], p = lay.P.get(id), col = cvar(colorOf(N, id)), sh = shapeOf(n, p.d);
     if(n.p){
       const pp = lay.P.get(n.p);
-      ls += `<path d="${linkD(pp, pp.d, shapeOf(N[n.p], pp.d), p, p.d, sh, p.side)}" style="stroke:${col}" stroke-width="${p.d === 1 ? 4 : p.d === 2 ? 2.6 : 2}"/>`;
+      ls += `<path d="${linkD(pp, pp.d, shapeOf(N[n.p], pp.d), p, p.d, sh, linkOpt(lay, n.p, id))}" style="stroke:${col}" stroke-width="${p.d === 1 ? 4 : p.d === 2 ? 2.6 : 2}"/>`;
     }
     if(sh === 'line') ns += `<path d="M${p.x},${p.y + p.h - 1}h${p.w}" style="stroke:${col}" stroke-width="${p.d < 2 ? 3 : 2.4}" stroke-linecap="round"/>`;
     else ns += `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="${sh === 'pill' ? p.h / 2 : sh === 'rect' ? 2 : 10}" style="fill:${p.d === 0 ? col : `color-mix(in srgb, ${col} 15%, var(--nb))`};stroke:${col}" stroke-width="2"/>`;
@@ -1259,12 +1308,12 @@ function closeMap(){
 /* ---------- editor: desenho ---------- */
 function render(o = {}){
   if(!cur) return;
-  const N = cur.nodes, vis = [], meta = new Map();
+  const N = cur.nodes, vis = [], meta = new Map(), TS = new Set(trunkOf(cur));
   (function dfs(id, d, side){
     vis.push(id); meta.set(id, {d, side});
     const n = N[id];
     if(d > 0 && n.fold) return;
-    for(const k of n.kids) dfs(k, d + 1, d === 0 ? (N[k].side === 'l' ? 'l' : 'r') : side);
+    for(const k of n.kids) dfs(k, d + 1, TS.has(k) ? null : TS.has(id) ? (N[k].side === 'l' ? 'l' : 'r') : side);
   })(cur.root, 0, null);
   const keep = new Set(vis);
   for(const [id, el] of els) if(!keep.has(id)){
@@ -1359,7 +1408,7 @@ function drawLinks(){
     if(!n.p) continue;
     const a = shown.get(n.p), b = shown.get(id), pa = L.P.get(n.p), pb = L.P.get(id), path = linkEls.get(id);
     if(!a || !b || !path) continue;
-    path.setAttribute('d', linkD(a, pa.d, shapeOf(N[n.p], pa.d), b, pb.d, shapeOf(n, pb.d), pb.side));
+    path.setAttribute('d', linkD(a, pa.d, shapeOf(N[n.p], pa.d), b, pb.d, shapeOf(n, pb.d), linkOpt(L, n.p, id)));
     const cls = 'lk' + Math.min(pb.d, 3);
     if(path.getAttribute('class') !== cls) path.setAttribute('class', cls);
     path.style.stroke = cvar(colorOf(N, id));
@@ -1456,19 +1505,20 @@ function changed(){ if(!cur) return; cur.updatedAt = Date.now(); persist(cur); }
 function balanceSide(){
   const N = cur.nodes;
   let r = 0, l = 0;
-  for(const k of N[cur.root].kids){ const h = (L && L.H.get(k)) || 40; if(N[k].side === 'l') l += h; else r += h; }
+  for(const {k} of spokesOf(cur, trunkOf(cur))){ const h = (L && L.H.get(k)) || 40; if(N[k].side === 'l') l += h; else r += h; }
   return l < r ? 'l' : 'r';
 }
 function nextColor(){
   const N = cur.nodes, used = new Array(PAL).fill(0);
-  for(const k of N[cur.root].kids){ const c = N[k].color; if(Number.isInteger(c)) used[c]++; }
+  for(const {k} of spokesOf(cur, trunkOf(cur))){ const c = N[k].color; if(Number.isInteger(c)) used[c]++; }
   let best = 0;
   for(let i = 1; i < PAL; i++) if(used[i] < used[best]) best = i;
   return best;
 }
 function makeNode(pid, idx, side){
   const N = cur.nodes, id = uid(), n = {id, p: pid, kids: [], text: 'Nova ideia'};
-  if(pid === cur.root){ n.side = side || balanceSide(); n.color = nextColor(); n.auto = true; }
+  const T = trunkOf(cur);
+  if(pid === cur.root || (T.length > 1 && T.includes(pid))){ n.side = side || balanceSide(); n.color = nextColor(); n.auto = true; }
   N[id] = n;
   const k = N[pid].kids;
   k.splice(idx == null ? k.length : idx, 0, id);
@@ -1567,8 +1617,8 @@ function freeMove(id, gx, gy){
   if(Math.abs(dx) < 3 && Math.abs(dy) < 3){ render(); return; }
   pushUndo();
   let flip = false;
-  if(n.p === cur.root){
-    const r = L.P.get(cur.root), side = gx + p.w / 2 < r.x + r.w / 2 ? 'l' : 'r';
+  if(n.p && L.TS && L.TS.has(n.p) && !L.TS.has(id)){
+    const r = L.P.get(n.p), side = gx + p.w / 2 < r.x + r.w / 2 ? 'l' : 'r';
     if(side !== (n.side === 'l' ? 'l' : 'r')){ n.side = side; flip = true; }
   }
   if(flip){
@@ -1582,7 +1632,7 @@ function freeMove(id, gx, gy){
   if(!n.my) delete n.my;
   const s = shown.get(id);
   if(s){ s.x = gx; s.y = gy; }
-  if(!flip && id !== cur.root) for(const k of subtree(id)) if(k !== id){ const t = shown.get(k); if(t){ t.x += dx; t.y += dy; } }
+  if(!flip && !(L.TS && L.TS.has(id))) for(const k of subtree(id)) if(k !== id){ const t = shown.get(k); if(t){ t.x += dx; t.y += dy; } }
   render(); select(id, {scroll: false}); changed();
 }
 /* ---------- organizar para caber numa folha A4 deitada ----------
@@ -1591,7 +1641,7 @@ function freeMove(id, gx, gy){
 const PAGE_W = 275 * 96 / 25.4, PAGE_H = 186 * 96 / 25.4;
 function organize(){
   if(!cur || !L) return;
-  const N = cur.nodes, tops = N[cur.root].kids.slice(), n = tops.length;
+  const N = cur.nodes, T = trunkOf(cur, true), tops = spokesOf(cur, T).map(z => z.k), n = tops.length;
   if(!n) return;
   if(editing) commitEdit({noFocus: true});
   closePops();
@@ -1609,7 +1659,7 @@ function organize(){
   const curL = tops.map(k => N[k].side === 'l');
   let best = null;
   for(const w of [0, -1, 1]){
-    const sz = measureAt(w), rs = sz.get(cur.root);
+    const sz = measureAt(w), cs = T.map(id => sz.get(id)), rs = {w: Math.max(...cs.map(z => z.w)), h: cs.reduce((t, z) => t + z.h, 0) + 28 * (T.length - 1)};
     const hOf = (id, g2) => { const x = N[id], h = sz.get(id).h; if(x.fold || !x.kids.length) return h; let t = 0; x.kids.forEach((k, i) => { t += hOf(k, g2) + (i ? g2 : 0); }); return Math.max(h, t); };
     const wOf = (id, gx) => { const x = N[id], ww = sz.get(id).w; if(x.fold || !x.kids.length) return ww; let m = 0; for(const k of x.kids) m = Math.max(m, wOf(k, gx)); return ww + gx + m; };
     const wb = tops.map(k => wOf(k, 40));
@@ -1668,7 +1718,7 @@ function organize(){
     const hx = f.x[1] / 40;
     for(let it = 0; it < 4; it++){ const Ht = Hp(b.W); f = mk(stretch(R, Ht), stretch(Lf, Ht), hx); b = box(f); }
   } else {
-    const Ht = Math.max(sideH(R, g1, g2), sideH(Lf, g1, g2)), gr = stretch(R, Ht), gl = stretch(Lf, Ht), want = (b.H + 16) * PAGE_W / PAGE_H - 68;
+    const Ht = b.H, gr = stretch(R, Ht), gl = stretch(Lf, Ht), want = (b.H + 16) * PAGE_W / PAGE_H - 68;
     let lo = 1, hi = 1.8;
     if(box(mk(gr, gl, hi)).W <= want) f = mk(gr, gl, hi);
     else { for(let i = 0; i < 22; i++){ const mid = (lo + hi) / 2; if(box(mk(gr, gl, mid)).W < want) lo = mid; else hi = mid; } f = mk(gr, gl, lo); }
@@ -1949,10 +1999,11 @@ function nav(key){
   if(!sel){ select(cur.root); return; }
   const N = cur.nodes, n = N[sel], p = L.P.get(sel);
   if(!p) return;
+  const inT = L.TS && L.TS.has(sel) && L.T.length > 1;
   if(key === 'ArrowLeft' || key === 'ArrowRight'){
     const dir = key === 'ArrowRight' ? 'r' : 'l';
-    if(!n.p){
-      const kids = n.kids.filter(k => (N[k].side === 'l' ? 'l' : 'r') === dir);
+    if(!n.p || inT){
+      const kids = n.kids.filter(k => !(L.TS && L.TS.has(k)) && (N[k].side === 'l' ? 'l' : 'r') === dir);
       if(kids.length) select(closestY(kids, p.y + p.h / 2));
       return;
     }
@@ -1964,6 +2015,7 @@ function nav(key){
     return;
   }
   const up = key === 'ArrowUp', cy = p.y + p.h / 2;
+  if(inT){ const i = L.T.indexOf(sel), j = up ? i - 1 : i + 1; if(j >= 0 && j < L.T.length) select(L.T[j]); return; }
   let best = null, bd = Infinity;
   for(const id of L.vis){
     if(id === sel) continue;
@@ -2632,7 +2684,7 @@ async function renderPage(withPics = true){
     if(!n.p) continue;
     const a = L.P.get(n.p), p = L.P.get(id);
     g.strokeStyle = col(id); g.lineWidth = p.d === 1 ? 3.5 : p.d === 2 ? 2.2 : 1.8;
-    g.stroke(new Path2D(linkD(a, a.d, shapeOf(N[n.p], a.d), p, p.d, shapeOf(n, p.d))));
+    g.stroke(new Path2D(linkD(a, a.d, shapeOf(N[n.p], a.d), p, p.d, shapeOf(n, p.d), linkOpt(L, n.p, id))));
   }
   for(const id of L.vis) drawNode(g, id, N[id], L.P.get(id), col(id), withPics);
   let jpg;
