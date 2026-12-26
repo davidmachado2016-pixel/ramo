@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Editor de mapas mentais</title>
-<meta name="claude:search" content="Ramo é um editor de mapas mentais no navegador, parecido com o MindMeister. Você parte de uma ideia central, cria ramos com Tab e Enter, navega pelas setas, arrasta ideias para qualquer lugar ou para outro ramo e formata com negrito e itálico nas palavras selecionadas, cores, formatos, emojis, imagens e balões redimensionáveis, com layout automático equilibrado. Tem tela inicial com a lista de mapas, busca, desfazer, zoom e salvamento automático, sobre um fundo branco e limpo.">
+<meta name="claude:search" content="Ramo é um editor de mapas mentais no navegador, parecido com o MindMeister. Você parte de uma ideia central, cria ramos com Tab e Enter, navega pelas setas, arrasta ideias para qualquer lugar ou para outro ramo e formata com negrito e itálico nas palavras selecionadas, cores, formatos, emojis, imagens e balões redimensionáveis, com layout automático equilibrado e um botão que organiza o mapa no formato de uma folha A4 deitada. Tem tela inicial com a lista de mapas, busca, desfazer, zoom e salvamento automático, sobre um fundo branco e limpo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,500;1,600;1,800;1,900&display=swap">
@@ -108,6 +108,8 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .nd .ic{line-height:1}.nd .ic:empty{display:none}
 .nd.d1{max-width:260px;font-size:17px;font-weight:600;line-height:1.3;padding:9px 16px}
 .nd.d0{max-width:320px;font-size:22px;font-weight:800;line-height:1.2;padding:14px 26px;letter-spacing:-.01em}
+#nodes.wn .nd{max-width:190px}#nodes.wn .nd.d1{max-width:210px}#nodes.wn .nd.d0{max-width:280px}
+#nodes.ww .nd{max-width:320px}#nodes.ww .nd.d1{max-width:340px}#nodes.ww .nd.d0{max-width:400px}
 .nd.s-round,.nd.s-pill,.nd.s-rect{background:color-mix(in srgb,var(--c) 15%,var(--nb));border:2px solid var(--c)}
 .nd.s-round{border-radius:10px}.nd.s-pill{border-radius:999px}.nd.s-rect{border-radius:2px}
 .nd.d2.s-round,.nd.d2.s-pill,.nd.d2.s-rect{padding:6px 12px}
@@ -336,7 +338,7 @@ body.pm .nd:not(.fold) .fd,body.pm .rz,body.pm .bz{display:none!important}
     <button class="ib" id="zIn" type="button" aria-label="Aumentar zoom" title="Aumentar zoom"><svg class="i"><use href="#i-plus"/></svg></button>
     <span class="sep"></span>
     <button class="ib" id="zFit" type="button" aria-label="Enquadrar o mapa inteiro" title="Enquadrar o mapa inteiro"><svg class="i"><use href="#i-fit"/></svg></button>
-    <button class="ib" id="zTidy" type="button" aria-label="Reorganizar automaticamente" title="Reorganizar automaticamente (desfaz as posições manuais)" disabled><svg class="i"><use href="#i-tidy"/></svg></button>
+    <button class="ib" id="zTidy" type="button" aria-label="Organizar para caber numa folha A4" title="Organizar o mapa no formato de uma folha A4 deitada (dá para desfazer)" disabled><svg class="i"><use href="#i-tidy"/></svg></button>
   </div>
   <div class="float find" id="find" role="search" hidden>
     <svg class="i" aria-hidden="true"><use href="#i-find"/></svg>
@@ -461,7 +463,7 @@ body.pm .nd:not(.fold) .fd,body.pm .rz,body.pm .bz{display:none!important}
       <tr><td>Arrastar uma ideia</td><td>Solte em qualquer lugar e ela fica ali, com tudo o que sai dela</td></tr>
       <tr><td>Soltar sobre outra ideia</td><td>Vira filha dela; nas bordas de cima ou de baixo, muda só a ordem</td></tr>
       <tr><td>Arrastar a ideia central</td><td>Move só a ideia central; os ramos ficam onde estão</td></tr>
-      <tr><td>Botão de reorganizar</td><td>Volta tudo ao layout automático (dá para desfazer)</td></tr>
+      <tr><td>Varinha (no alto, à direita)</td><td>Organiza o mapa no formato de uma folha A4 deitada: ramos equilibrados dos dois lados, espaços iguais e sem as posições manuais (dá para desfazer)</td></tr>
     </table>
   </div>
 </div>
@@ -478,7 +480,11 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)');
 const PAL = 8, SHAPES = ['round', 'pill', 'rect', 'line'], LK = 'ramo.maps.v1';
 const GX = d => d === 0 ? 64 : 40;
 const GY = d => d === 1 ? 22 : 10;
-const MAXW = [320, 260, 240];
+const MAXW = {'0': [320, 260, 240], '-1': [280, 210, 190], '1': [400, 340, 320]};
+function maxWOf(d, w){ return (MAXW[w] || MAXW[0])[Math.min(d, 2)]; }
+/* espaços do layout: os padrões, ou os que o botão de organizar escolheu para o mapa */
+function gapX(m, d){ return m && m.fit ? m.fit.x[d === 0 ? 0 : 1] : GX(d); }
+function gapY(m, d, side){ return m && m.fit ? m.fit[side === 'l' ? 'l' : 'r'][d === 1 ? 0 : 1] : GY(d); }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -554,6 +560,12 @@ function cleanMap(raw){
     title: typeof raw.title === 'string' && raw.title.trim() ? raw.title.trim().slice(0, 120) : 'Mapa sem título',
     createdAt: Number(raw.createdAt) || t, updatedAt: Number(raw.updatedAt) || t, root, nodes};
   if(raw.at) m.at = true;
+  const f = raw.fit;
+  if(f && typeof f === 'object'){
+    const num = (v, a, b, d) => { v = Number(v); return Number.isFinite(v) ? Math.round(clamp(v, a, b) * 10) / 10 : d; };
+    const two = (q, a1, b1, d1, a2, b2, d2) => Array.isArray(q) ? [num(q[0], a1, b1, d1), num(q[1], a2, b2, d2)] : [d1, d2];
+    m.fit = {w: f.w === -1 || f.w === 1 ? f.w : 0, x: two(f.x, 16, 200, 64, 16, 160, 40), r: two(f.r, 2, 200, 22, 2, 80, 10), l: two(f.l, 2, 200, 22, 2, 80, 10)};
+  }
   for(const n of Object.values(nodes)) if(n.img){ m.imgs = m.imgs || {}; m.imgs[n.img.id] = pics[n.img.id]; }
   return m;
 }
@@ -729,7 +741,7 @@ function computeLayout(m, sizeOf){
     let h = s.h;
     if(!n.fold && n.kids.length){
       let t = 0;
-      n.kids.forEach((k, i) => { t += measure(k, d + 1, side) + (i ? GY(d + 1) : 0); });
+      n.kids.forEach((k, i) => { t += measure(k, d + 1, side) + (i ? gapY(m, d + 1, side) : 0); });
       CH.set(id, t);
       h = Math.max(h, t);
     }
@@ -742,17 +754,17 @@ function computeLayout(m, sizeOf){
     p.y = cy - p.h / 2;
     if(n.fold || !n.kids.length) return;
     let y = cy - CH.get(id) / 2;
-    const ne = p.side === 'r' ? p.x + p.w + GX(p.d) : p.x - GX(p.d);
-    for(const k of n.kids){ place(k, ne, y + H.get(k) / 2); y += H.get(k) + GY(p.d + 1); }
+    const ne = p.side === 'r' ? p.x + p.w + gapX(m, p.d) : p.x - gapX(m, p.d);
+    for(const k of n.kids){ place(k, ne, y + H.get(k) / 2); y += H.get(k) + gapY(m, p.d + 1, p.side); }
   };
   for(const sd of ['r', 'l']){
     const ids = N[m.root].kids.filter(k => (N[k].side === 'l' ? 'l' : 'r') === sd);
     if(!ids.length) continue;
     let t = 0;
-    ids.forEach((k, i) => { t += measure(k, 1, sd) + (i ? GY(1) : 0); });
+    ids.forEach((k, i) => { t += measure(k, 1, sd) + (i ? gapY(m, 1, sd) : 0); });
     let y = -t / 2;
-    const edge = sd === 'r' ? rs.w / 2 + GX(0) : -(rs.w / 2 + GX(0));
-    for(const k of ids){ place(k, edge, y + H.get(k) / 2); y += H.get(k) + GY(1); }
+    const edge = sd === 'r' ? rs.w / 2 + gapX(m, 0) : -(rs.w / 2 + gapX(m, 0));
+    for(const k of ids){ place(k, edge, y + H.get(k) / 2); y += H.get(k) + gapY(m, 1, sd); }
   }
   /* posições manuais: cada ideia leva junto o que sai dela; a central se move sozinha */
   const shift = (id, ax, ay) => {
@@ -780,9 +792,9 @@ function linkD(a, ad, ash, b, bd, bsh){
 
 /* tamanhos estimados (só para as miniaturas da tela inicial) */
 const cv = document.createElement('canvas').getContext('2d');
-function estSize(n, d){
+function estSize(n, d, wm = 0){
   const sh = shapeOf(n, d), fs = d === 0 ? 22 : d === 1 ? 17 : 15, fw = d === 0 ? 800 : d === 1 ? 600 : 500, bw0 = d === 0 ? 900 : 800;
-  const minW = n.img ? n.img.w + 60 : 0, maxW = n.nw ? Math.max(n.nw, minW) : Math.max(d === 0 ? 320 : d === 1 ? 260 : 240, minW);
+  const minW = n.img ? n.img.w + 60 : 0, maxW = n.nw ? Math.max(n.nw, minW) : Math.max(maxWOf(d, wm), minW);
   const px = d === 0 ? 26 : d === 1 ? 16 : sh === 'line' ? 3 : 12, py = d === 0 ? 14 : d === 1 ? 9 : sh === 'line' ? 4.5 : 6;
   const bw = sh === 'line' ? 0 : 2, ic = n.icon ? fs * 1.3 : 0;
   const inner = maxW - 2 * px - 2 * bw - ic;
@@ -799,7 +811,7 @@ function fitText(t, max, font){
   return t + '…';
 }
 function preview(m, big){
-  const N = m.nodes, lay = computeLayout(m, (id, d) => estSize(N[id], d));
+  const N = m.nodes, lay = computeLayout(m, (id, d) => estSize(N[id], d, m.fit ? m.fit.w : 0));
   const {x0, y0, x1, y1} = lay.b, pad = 30, vw = x1 - x0 + pad * 2, vh = y1 - y0 + pad * 2;
   const sc = Math.min(700 / vw, 394 / vh);
   let ls = '', ns = '', ts = '';
@@ -1011,7 +1023,7 @@ function createTour(){
   const b = top('Navegar', 'r', 2);
   add(b, 'Setas movem a seleção'); add(b, 'Arraste o fundo para mover o mapa'); add(b, 'Roda do mouse ou pinça para o zoom');
   const c = top('Organizar', 'r', 1);
-  add(c, 'Arraste uma ideia para qualquer lugar'); add(c, 'Solte sobre outra ideia para mudar de ramo'); add(c, 'Espaço recolhe ou expande'); add(c, `Delete exclui, ${MOD}+Z desfaz`);
+  add(c, 'Arraste uma ideia para qualquer lugar'); add(c, 'Solte sobre outra ideia para mudar de ramo'); add(c, 'Espaço recolhe ou expande'); add(c, `Delete exclui, ${MOD}+Z desfaz`); add(c, 'A varinha organiza tudo no formato A4');
   const d = top('Formatar', 'l', 3);
   add(d, `Negrito com ${MOD}+B`, {fm: [[0, 7, FB]]}); add(d, `Itálico com ${MOD}+I`, {fm: [[0, 7, FI]]}); add(d, 'Selecione as palavras antes, editando o texto'); add(d, 'Cores, formatos e emojis na barra de baixo', {icon: '🎨'});
   const e = top('Encontrar', 'l', 4);
@@ -1239,7 +1251,8 @@ function render(o = {}){
     el.remove(); els.delete(id); shown.delete(id);
     const lk = linkEls.get(id); if(lk){ lk.remove(); linkEls.delete(id); }
   }
-  const searching = findOn && q.value.trim();
+  const searching = findOn && q.value.trim(), wm = cur.fit ? cur.fit.w : 0;
+  nodesBox.classList.toggle('wn', wm === -1); nodesBox.classList.toggle('ww', wm === 1);
   for(const id of vis){
     const n = N[id], {d, side} = meta.get(id);
     let el = els.get(id);
@@ -1270,7 +1283,7 @@ function render(o = {}){
       if(im.getAttribute('src') !== src) im.setAttribute('src', src);
       if(im.getAttribute('width') !== String(w)) im.setAttribute('width', w);
       if(im.getAttribute('height') !== String(h)) im.setAttribute('height', h);
-      maxW = Math.max(MAXW[Math.min(d, 2)], w + 60) + 'px';
+      maxW = Math.max(maxWOf(d, wm), w + 60) + 'px';
     } else if(im.hasAttribute('src')) im.removeAttribute('src');
     if(n.nw){ width = Math.max(n.nw, src ? Math.round(n.img.w) + 60 : 0) + 'px'; maxW = 'none'; }
     const minH = n.nh ? n.nh + 'px' : '';
@@ -1289,7 +1302,7 @@ function render(o = {}){
   for(const id of vis){ const el = els.get(id); sizes.set(id, {w: el.offsetWidth, h: el.offsetHeight}); }
   L = computeLayout(cur, id => sizes.get(id));
   lastSizes = sizes;
-  $('#zTidy').disabled = !Object.values(N).some(n => n.mx || n.my);
+  $('#zTidy').disabled = !N[cur.root].kids.length;
   place(o.animate !== false);
   updateFmt();
 }
@@ -1404,11 +1417,12 @@ function select(id, o = {}){
   if(id && o.scroll !== false) ensureVisible(id);
   if(id && o.say !== false){ const p = L && L.P.get(id); live.textContent = `${cur.nodes[id].text}. Nível ${p ? p.d : 0}.`; }
 }
-function snapState(){ return JSON.stringify({nodes: cur.nodes, root: cur.root}); }
+function snapState(){ return JSON.stringify({nodes: cur.nodes, root: cur.root, fit: cur.fit || null}); }
 function pushUndo(){ undo.push({s: snapState(), sel}); if(undo.length > 200) undo.shift(); redo.length = 0; updateUndo(); }
 function restore(st){
   const o = JSON.parse(st.s);
   cur.nodes = o.nodes; cur.root = o.root;
+  if(o.fit) cur.fit = o.fit; else delete cur.fit;
   render();
   select(cur.nodes[st.sel] ? st.sel : cur.root);
   changed(); updateUndo();
@@ -1551,15 +1565,99 @@ function freeMove(id, gx, gy){
   if(!flip && id !== cur.root) for(const k of subtree(id)) if(k !== id){ const t = shown.get(k); if(t){ t.x += dx; t.y += dy; } }
   render(); select(id, {scroll: false}); changed();
 }
-function tidy(){
-  if(!cur) return;
-  const all = Object.values(cur.nodes);
-  if(!all.some(n => n.mx || n.my)) return;
-  if(editing) commitEdit();
+/* ---------- organizar para caber numa folha A4 deitada ----------
+   desfaz as posições manuais, escolhe o lado de cada ramo, a largura do texto e os espaços
+   para o mapa ficar com o formato da folha, equilibrado e com espaços iguais */
+const PAGE_W = 275 * 96 / 25.4, PAGE_H = 186 * 96 / 25.4;
+function organize(){
+  if(!cur || !L) return;
+  const N = cur.nodes, tops = N[cur.root].kids.slice(), n = tops.length;
+  if(!n) return;
+  if(editing) commitEdit({noFocus: true});
+  closePops();
+  const before = snapState();
   pushUndo();
-  for(const n of all){ delete n.mx; delete n.my; }
-  render(); changed();
-  toast('Mapa reorganizado. Dá para desfazer.');
+  for(const x of Object.values(N)){ delete x.mx; delete x.my; }
+  const vis = L.vis.slice(), dep = new Map(vis.map(id => [id, L.P.get(id).d]));
+  const measureAt = w => {
+    nodesBox.classList.toggle('wn', w === -1); nodesBox.classList.toggle('ww', w === 1);
+    for(const id of vis){ const x = N[id], el = els.get(id); if(el && x.img && !x.nw && picSrc(cur, x)) el.style.maxWidth = Math.max(maxWOf(dep.get(id), w), Math.round(x.img.w) + 60) + 'px'; }
+    const sz = new Map();
+    for(const id of vis){ const el = els.get(id); sz.set(id, {w: el.offsetWidth, h: el.offsetHeight}); }
+    return sz;
+  };
+  const curL = tops.map(k => N[k].side === 'l');
+  let best = null;
+  for(const w of [0, -1, 1]){
+    const sz = measureAt(w), rs = sz.get(cur.root);
+    const hOf = (id, g2) => { const x = N[id], h = sz.get(id).h; if(x.fold || !x.kids.length) return h; let t = 0; x.kids.forEach((k, i) => { t += hOf(k, g2) + (i ? g2 : 0); }); return Math.max(h, t); };
+    const wOf = (id, gx) => { const x = N[id], ww = sz.get(id).w; if(x.fold || !x.kids.length) return ww; let m = 0; for(const k of x.kids) m = Math.max(m, wOf(k, gx)); return ww + gx + m; };
+    const wb = tops.map(k => wOf(k, 40));
+    for(const c of [1, 0.85, 0.7]){
+      const hb = tops.map(k => hOf(k, 10 * c)), g1 = 22 * c;
+      const pen = (w === 0 ? 1 : w === 1 ? 0.96 : 0.94) * (1 - 0.1 * (1 - c));
+      const score = isL => {
+        let hr = 0, hl = 0, cr = 0, cl = 0, wr = 0, wl = 0, ch = 0;
+        for(let i = 0; i < n; i++){
+          const l = !!isL(i);
+          if(l){ hl += hb[i]; cl++; if(wb[i] > wl) wl = wb[i]; } else { hr += hb[i]; cr++; if(wb[i] > wr) wr = wb[i]; }
+          if(l !== curL[i]) ch++;
+        }
+        if(cr) hr += (cr - 1) * g1;
+        if(cl) hl += (cl - 1) * g1;
+        const W = rs.w + (cr ? 64 + wr : 0) + (cl ? 64 + wl : 0), H = Math.max(hr, hl, rs.h);
+        const s = Math.min(PAGE_W / (W + 68), PAGE_H / (H + 16), 1);
+        return s * pen * (1 - 0.006 * ch) * (1 - 0.05 * Math.abs(hr - hl) / Math.max(hr, hl, 1));
+      };
+      const keep = (v, side) => { if(!best || v > best.v) best = {v, side: side(), c, w, sz, hOf, wOf, rs}; };
+      if(n <= 14){
+        for(let mask = 0; mask < 1 << n; mask++) keep(score(i => (mask >> i) & 1), () => Array.from({length: n}, (_, i) => !!((mask >> i) & 1)));
+      } else {
+        const side = curL.slice();
+        let v = score(i => side[i]);
+        for(let it = 0; it < 4 * n; it++){
+          let bi = -1, bv = v;
+          for(let i = 0; i < n; i++){ side[i] = !side[i]; const t = score(j => side[j]); side[i] = !side[i]; if(t > bv){ bv = t; bi = i; } }
+          if(bi < 0) break;
+          side[bi] = !side[bi]; v = bv;
+        }
+        keep(v, () => side.slice());
+      }
+    }
+  }
+  /* espaços finais: o lado mais baixo estica até a altura do outro; sobrando lugar, os dois esticam até o formato da folha */
+  const {c, w, side, hOf, wOf, rs} = best, g1 = 22 * c, g2 = 10 * c;
+  const R = tops.filter((k, i) => !side[i]), Lf = tops.filter((k, i) => side[i]);
+  const sideH = (ids, a, b) => ids.reduce((t, k, i) => t + hOf(k, b) + (i ? a : 0), 0);
+  const Wof = hx => rs.w + (R.length ? 64 * hx + Math.max(...R.map(k => wOf(k, 40 * hx))) : 0) + (Lf.length ? 64 * hx + Math.max(...Lf.map(k => wOf(k, 40 * hx))) : 0);
+  const Hp = W => (W + 68) * PAGE_H / PAGE_W - 16;
+  const H0 = Math.max(sideH(R, g1, g2), sideH(Lf, g1, g2), rs.h);
+  let hx = 1, Ht;
+  if(H0 <= Hp(Wof(1))){
+    hx = [0.8, 0.9].find(v => H0 <= Hp(Wof(v))) || 1;
+    Ht = Hp(Wof(hx));
+  } else {
+    const want = (H0 + 16) * PAGE_W / PAGE_H - 68;
+    let lo = 1, hi = 1.8;
+    if(Wof(hi) <= want) hx = hi;
+    else { for(let i = 0; i < 24; i++){ const mid = (lo + hi) / 2; if(Wof(mid) < want) lo = mid; else hi = mid; } hx = lo; }
+    Ht = H0;
+  }
+  const gapsAt = k => [Math.min(100, g1 * (1 + 3 * k)), Math.min(32, g2 * (1 + k))];
+  const stretch = ids => {
+    if(!ids.length || sideH(ids, ...gapsAt(0)) >= Ht) return gapsAt(0);
+    if(sideH(ids, ...gapsAt(12)) <= Ht) return gapsAt(12);
+    let lo = 0, hi = 12;
+    for(let i = 0; i < 30; i++){ const mid = (lo + hi) / 2; if(sideH(ids, ...gapsAt(mid)) < Ht) lo = mid; else hi = mid; }
+    return gapsAt(lo);
+  };
+  const r1 = v => Math.round(v * 10) / 10;
+  tops.forEach((k, i) => { N[k].side = side[i] ? 'l' : 'r'; });
+  cur.fit = {w, x: [r1(64 * hx), r1(40 * hx)], r: stretch(R).map(r1), l: stretch(Lf).map(r1)};
+  render(); fit();
+  if(snapState() === before){ undo.pop(); updateUndo(); toast('O mapa já está organizado.'); return; }
+  changed();
+  toast('Mapa organizado no formato de uma folha A4 deitada. Dá para desfazer.');
 }
 
 /* ---------- editor: texto ---------- */
@@ -2214,7 +2312,7 @@ function showDrop(t){
   if(!t) return;
   const p = L.P.get(t.id);
   if(t.mode === 'child'){ const el = els.get(t.id); if(el) el.classList.add('drop'); return; }
-  const g = GY(p.d) / 2;
+  const g = gapY(cur, p.d, p.side) / 2;
   dropln.hidden = false;
   dropln.style.width = p.w + 'px';
   dropln.style.transform = `translate(${p.x}px,${t.mode === 'before' ? p.y - g - 1.5 : p.y + p.h + g - 1.5}px)`;
@@ -2613,7 +2711,7 @@ $('#zIn').addEventListener('click', () => zoomBy(1.25));
 $('#zOut').addEventListener('click', () => zoomBy(0.8));
 $('#zPct').addEventListener('click', () => zoomBy(1 / cam.k));
 $('#zFit').addEventListener('click', () => fit());
-$('#zTidy').addEventListener('click', tidy);
+$('#zTidy').addEventListener('click', organize);
 mapTitle.addEventListener('input', () => { if(!cur) return; cur.title = mapTitle.value.slice(0, 120); delete cur.at; changed(); });
 mapTitle.addEventListener('blur', () => { if(cur && !mapTitle.value.trim()){ cur.title = 'Mapa sem título'; mapTitle.value = cur.title; changed(); } });
 mapTitle.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === 'Escape'){ e.preventDefault(); stage.focus({preventScroll: true}); } });
@@ -2630,6 +2728,8 @@ const HOT = window.claude && window.claude.hot;
 if(HOT && typeof HOT.snapshot === 'function') HOT.snapshot(() => ({view, mapId: cur ? cur.id : null, map: cur ? JSON.parse(JSON.stringify(cur)) : null, cam: {x: cam.x, y: cam.y, k: cam.k}, sel}));
 if(HOT && typeof HOT.ready === 'function') HOT.ready(start); else start((HOT && HOT.data) || {});
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if(cur) render({animate: false}); else renderHome(); });
+/* negrito ou itálico usados pela primeira vez carregam depois: refaz o layout com as medidas certas */
+if(document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { if(cur && view === 'editor' && !drag && !gesture) render({animate: false}); });
 }
 </script>
 </body>
