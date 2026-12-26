@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Editor de mapas mentais</title>
-<meta name="claude:search" content="Ramo é um editor de mapas mentais no navegador, parecido com o MindMeister. Você parte de uma ideia central, cria ramos com Tab e Enter, navega pelas setas, arrasta ideias para qualquer lugar ou para outro ramo e formata com cores, formatos, emojis e imagens redimensionáveis, com layout automático equilibrado. Tem tela inicial com a lista de mapas, busca, desfazer, zoom e salvamento automático, sobre um fundo rosado de jornal.">
+<meta name="claude:search" content="Ramo é um editor de mapas mentais no navegador, parecido com o MindMeister. Você parte de uma ideia central, cria ramos com Tab e Enter, navega pelas setas, arrasta ideias para qualquer lugar ou para outro ramo e formata com negrito e itálico nas palavras selecionadas, cores, formatos, emojis, imagens e balões redimensionáveis, com layout automático equilibrado. Tem tela inicial com a lista de mapas, busca, desfazer, zoom e salvamento automático, sobre um fundo branco e limpo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500;1,600;1,800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,500;1,600;1,800;1,900&display=swap">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#ffe3dc,#1c1512);--ink:light-dark(#1a1817,#f4e9e4);--mut:light-dark(#6c5d57,#b6a69f);
---pan:light-dark(#fff3ee,#271e1a);--nb:light-dark(#fff,#1c1512);--line:light-dark(rgba(26,24,23,.14),rgba(244,233,228,.16));--dot:light-dark(rgba(26,24,23,.15),rgba(244,233,228,.1));
+--bg:light-dark(#ffffff,#17181a);--ink:light-dark(#1d1d1f,#f1f1f1);--mut:light-dark(#6b6b70,#a9a9ae);
+--pan:light-dark(#ffffff,#222326);--nb:light-dark(#fff,#17181a);--line:light-dark(rgba(20,20,24,.13),rgba(255,255,255,.15));
 --teal:light-dark(#0d7680,#4fb3bb);--claret:light-dark(#990f3d,#e46f97);
 --b0:light-dark(#0d7680,#4fb3bb);--b1:light-dark(#990f3d,#e46f97);--b2:light-dark(#0f5499,#74a9e8);--b3:light-dark(#b9531a,#f0995c);
 --b4:light-dark(#00794a,#52c391);--b5:light-dark(#593380,#b48fdc);--b6:light-dark(#86680a,#d8b64e);--b7:light-dark(#3d4652,#a6b0bd);
---f:"Libre Franklin",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--sh:0 1px 2px rgba(26,24,23,.08),0 10px 30px rgba(26,24,23,.14);
+--f:"Libre Franklin",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--sh:0 1px 2px rgba(20,20,24,.08),0 10px 30px rgba(20,20,24,.14);
 --claude-font-family:var(--f);--claude-height:40px;--claude-radius:10px;--claude-color:var(--ink);--claude-background:var(--pan)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -61,7 +61,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .wrap{max-width:1240px;margin:0 auto}
 .home h1{font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:800;letter-spacing:-.025em;margin:0}
 .meta{color:var(--mut);margin:8px 0 0;font-size:15px}
-.banner{margin:0;padding:12px max(5vw,16px);background:color-mix(in srgb,var(--claret) 12%,var(--bg));border-bottom:1px solid color-mix(in srgb,var(--claret) 30%,transparent);font-size:14px}
+.banner{margin:0;padding:12px max(5vw,16px);background:color-mix(in srgb,var(--ink) 4%,var(--bg));border-bottom:1px solid var(--line);color:var(--mut);font-size:14px}
 .skel{height:200px;border-radius:14px;background:color-mix(in srgb,var(--ink) 7%,transparent);animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.5}}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -73,7 +73,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .empty .hint{font-size:14px;color:var(--mut);margin:18px 0 0}
 .hhead{margin-bottom:24px}
 .hero{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);border:1px solid var(--ink);border-radius:16px;overflow:hidden;background:var(--pan)}
-.hprev{display:block;border:0;border-right:1px solid var(--line);padding:0;width:100%;aspect-ratio:16/9;background:var(--bg) radial-gradient(circle,var(--dot) 1.2px,transparent 1.5px) 0 0/22px 22px}
+.hprev{display:block;border:0;border-right:1px solid var(--line);padding:0;width:100%;aspect-ratio:16/9;background:var(--bg)}
 .hprev svg,.cprev svg{width:100%;height:100%;display:block}
 .hinfo{padding:clamp(20px,3vw,36px);display:flex;flex-direction:column;justify-content:center;gap:10px}
 .hinfo h2{font-size:clamp(26px,3vw,36px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere}
@@ -97,7 +97,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .plus{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--ink);color:var(--bg)}
 
 .ed{position:relative;overflow:hidden}
-#stage{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab;outline:0;background-image:radial-gradient(circle,var(--dot) 1.2px,transparent 1.5px)}
+#stage{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab;outline:0;background:var(--bg)}
 #stage.panning{cursor:grabbing}
 #world,#nodes{position:absolute;left:0;top:0;transform-origin:0 0}
 #links{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
@@ -115,7 +115,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .nd.d0.s-line,.nd.d1.s-line{border-bottom-width:3px;padding-left:4px;padding-right:4px}
 .nd.s-line:hover{background:color-mix(in srgb,var(--c) 9%,transparent)}
 .nd.d1:not(.s-line):hover,.nd.d2:not(.s-line):hover{background:color-mix(in srgb,var(--c) 26%,var(--nb))}
-.nd.b{font-weight:800}.nd.i{font-style:italic}
+.tx b,.tx strong{font-weight:800}.nd.d0 .tx b,.nd.d0 .tx strong{font-weight:900}.tx i,.tx em{font-style:italic}
 .nd.sel{box-shadow:0 0 0 2px var(--bg),0 0 0 4.5px var(--teal)}
 .nd.edit,.nd.edit .tx{cursor:text;user-select:text;-webkit-user-select:text}
 .nd.dim{opacity:.28}
@@ -131,15 +131,24 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .nd:hover .fd,.nd.sel .fd,.nd.fold .fd{opacity:1}
 .nd:not(.fold) .fd::before{content:"";width:10px;height:2px;border-radius:1px;background:currentColor}
 .nd .pw{position:relative;display:none;line-height:0}
-.nd.pic{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:6px;row-gap:8px;align-items:center}
+.nd.pic{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:6px;row-gap:8px;align-items:center;align-content:center}
 .nd.pic .pw{display:block;grid-column:1/-1;justify-self:center}
 .nd.pic.s-pill{border-radius:22px}
 .pw img{display:block;border-radius:6px;pointer-events:none;-webkit-user-drag:none;background:color-mix(in srgb,var(--c) 12%,transparent)}
 .rz{position:absolute;right:-9px;bottom:-9px;width:18px;height:18px;border-radius:5px;background:var(--teal);border:3px solid var(--bg);cursor:nwse-resize;display:none;touch-action:none}
-.rz::after{content:"";position:absolute;inset:-13px}
+.rz::after{content:"";position:absolute;inset:-10px}
 .L .rz{right:auto;left:-9px;cursor:nesw-resize}
 .nd.sel.pic .rz{display:block}
 .ghost .rz{display:none!important}
+.nd.pic .ic:empty+.tx{grid-column:1/-1}
+.nd.sz:not(.s-line){justify-content:center;text-align:center}
+.bz{position:absolute;right:-8px;bottom:-8px;width:15px;height:15px;border-radius:50%;background:var(--bg);border:2.5px solid var(--teal);cursor:nwse-resize;display:none;touch-action:none}
+.bz::after{content:"";position:absolute;inset:-8px}
+.s-line .bz{right:0;bottom:-20px}
+.L .bz{right:auto;left:-8px;cursor:nesw-resize}
+.L.s-line .bz{left:0}
+.nd.sel .bz{display:block}
+.ghost .bz,.nd.edit .bz{display:none!important}
 .nd.imgdrop{outline:3px dashed var(--teal);outline-offset:5px}
 #dropln{position:absolute;left:0;top:0;height:3px;border-radius:2px;background:var(--teal);pointer-events:none}
 
@@ -200,7 +209,7 @@ body.pm #ed{width:275mm;height:186mm;overflow:hidden}
 body.pm #stage{background:none}
 body.pm .nd,body.pm #links{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body.pm .nd.sel{box-shadow:none}body.pm .nd.dim{opacity:1}body.pm .nd.hit,body.pm .nd.drop{outline:none}
-body.pm .nd:not(.fold) .fd,body.pm .rz{display:none!important}
+body.pm .nd:not(.fold) .fd,body.pm .rz,body.pm .bz{display:none!important}
 }
 .toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:40;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;font-size:15px;box-shadow:var(--sh);max-width:calc(100% - 32px)}
 </style>
@@ -374,6 +383,7 @@ body.pm .nd:not(.fold) .fd,body.pm .rz{display:none!important}
       <button class="shb" type="button" data-s="rect"><span class="sh p3"></span>Retângulo</button>
       <button class="shb" type="button" data-s="line"><span class="sh p4"></span>Sublinhado</button>
       <button class="shb wide" type="button" data-s="auto">Padrão do nível</button>
+      <button class="shb wide" type="button" data-s="autosize">Tamanho automático do balão</button>
     </div>
   </div>
   <div class="pop" id="pEmoji" hidden>
@@ -438,12 +448,13 @@ body.pm .nd:not(.fold) .fd,body.pm .rz{display:none!important}
       <tr><td><kbd>Espaço</kbd></td><td>Recolher ou expandir o ramo</td></tr>
       <tr><td><kbd>Delete</kbd> ou <kbd>Backspace</kbd></td><td>Excluir a ideia e tudo o que sai dela</td></tr>
       <tr><td><kbd class="mod">Ctrl</kbd> + <kbd>Z</kbd> / <kbd>Y</kbd></td><td>Desfazer / refazer</td></tr>
-      <tr><td><kbd class="mod">Ctrl</kbd> + <kbd>B</kbd> / <kbd>I</kbd></td><td>Negrito / itálico</td></tr>
+      <tr><td><kbd class="mod">Ctrl</kbd> + <kbd>B</kbd> / <kbd>I</kbd></td><td>Negrito / itálico: editando, vale só para as palavras selecionadas; fora da edição, para a ideia inteira</td></tr>
       <tr><td><kbd class="mod">Ctrl</kbd> + <kbd>C</kbd> / <kbd>X</kbd> / <kbd>V</kbd></td><td>Copiar, recortar e colar ramos; colar uma lista de texto cria várias ideias</td></tr>
       <tr><td><kbd class="mod">Ctrl</kbd> + <kbd>F</kbd></td><td>Buscar no mapa</td></tr>
       <tr><td><kbd class="mod">Ctrl</kbd> + <kbd>P</kbd> ou botão de imprimir</td><td>Imprimir o mapa inteiro numa folha A4 deitada</td></tr>
       <tr><td>Botão de imagem, arrastar um arquivo ou <kbd class="mod">Ctrl</kbd> + <kbd>V</kbd></td><td>Pôr uma imagem na ideia selecionada</td></tr>
-      <tr><td>Quadradinho no canto da imagem</td><td>Arrastar para mudar o tamanho da imagem</td></tr>
+      <tr><td>Quadradinho no canto da imagem</td><td>Arrastar para mudar o tamanho da imagem; dois cliques voltam ao tamanho inicial</td></tr>
+      <tr><td>Bolinha no canto do balão</td><td>Arrastar para mudar a largura e a altura do balão; dois cliques voltam ao tamanho automático</td></tr>
       <tr><td><kbd>Home</kbd></td><td>Ir para a ideia central</td></tr>
       <tr><td>Roda do mouse ou pinça</td><td>Zoom</td></tr>
       <tr><td>Arrastar o fundo</td><td>Mover o mapa</td></tr>
@@ -513,14 +524,19 @@ function cleanMap(raw){
     if(Number.isInteger(s.color) && s.color >= 0 && s.color < PAL) n.color = s.color;
     if(s.auto && n.color != null) n.auto = true;
     if(SHAPES.includes(s.shape)) n.shape = s.shape;
-    if(s.b) n.b = true;
-    if(s.i) n.i = true;
+    const fa = flagsOf(text, s.fm), wf = (s.b ? FB : 0) | (s.i ? FI : 0);
+    if(wf) for(let i = 0; i < fa.length; i++) fa[i] |= wf;
+    setFm(n, fa);
     if(typeof s.icon === 'string' && s.icon) n.icon = s.icon.slice(0, 8);
     if(s.fold && d > 0) n.fold = true;
     for(const k of ['mx', 'my']) if(Number.isFinite(s[k]) && Math.abs(s[k]) < 1e5 && Math.round(s[k])) n[k] = Math.round(s[k]);
+    for(const k of ['nw', 'nh']) if(Number.isFinite(s[k]) && s[k] >= 20 && s[k] <= 1200) n[k] = Math.round(s[k]);
     if(s.img && typeof s.img === 'object' && has(pics, s.img.id)){
-      const w = Number(s.img.w), r = Number(s.img.r);
-      if(Number.isFinite(w) && Number.isFinite(r) && r > 0.02 && r < 50) n.img = {id: s.img.id, w: Math.round(clamp(w, 40, 1200)), r: Math.round(r * 1e4) / 1e4};
+      const w = Number(s.img.w), r = Number(s.img.r), o = Number(s.img.o);
+      if(Number.isFinite(w) && Number.isFinite(r) && r > 0.02 && r < 50){
+        n.img = {id: s.img.id, w: Math.round(clamp(w, 40, 1200)), r: Math.round(r * 1e4) / 1e4};
+        if(Number.isFinite(o)) n.img.o = Math.round(clamp(o, 40, 1200));
+      }
     }
     nodes[id] = n;
     if(Array.isArray(s.kids)) for(const k of s.kids){ const c = walk(k, id, d + 1); if(c) n.kids.push(c); }
@@ -552,6 +568,143 @@ function serialize(m){
   return o;
 }
 function picSrc(m, n){ return (n.img && m.imgs && m.imgs[n.img.id]) || null; }
+
+/* ---------- negrito e itálico em trechos do texto ----------
+   n.fm = [[início, fim, marcas], …] sobre n.text; marcas: 1 negrito, 2 itálico */
+const FB = 1, FI = 2, ZW = '\u200b';
+function flagsOf(text, fm){
+  const a = new Uint8Array(text.length);
+  if(Array.isArray(fm)) for(const r of fm){
+    if(!Array.isArray(r)) continue;
+    const s = Math.max(0, Math.floor(Number(r[0])) || 0), e = Math.min(text.length, Math.floor(Number(r[1])) || 0), f = Number(r[2]) & 3;
+    for(let i = s; i < e; i++) a[i] |= f;
+  }
+  for(let i = 1; i < text.length; i++){ const c = text.charCodeAt(i), q = text.charCodeAt(i - 1); if(c >= 0xdc00 && c <= 0xdfff && q >= 0xd800 && q <= 0xdbff) a[i] = a[i - 1]; }
+  return a;
+}
+function fmOf(a){
+  const out = [];
+  let s = 0;
+  for(let i = 1; i <= a.length; i++) if(i === a.length || a[i] !== a[s]){ if(a[s]) out.push([s, i, a[s]]); s = i; }
+  return out.length ? out : null;
+}
+function setFm(n, a){ const fm = fmOf(a); if(fm) n.fm = fm; else delete n.fm; }
+function fmKey(text, fm){ return text + '\u0000' + (fm ? fm.join(';') : ''); }
+/* marcas que todas as letras de um trecho têm (espaços não contam) */
+function flagsIn(text, a, s = 0, e = text.length){
+  let f = 3, any = false;
+  for(let i = s; i < e; i++) if(!/\s/.test(text[i])){ f &= a[i]; any = true; }
+  if(!any) for(let i = s; i < e; i++){ f &= a[i]; any = true; }
+  return any ? f : 0;
+}
+function wholeFlags(n){ return flagsIn(n.text, flagsOf(n.text, n.fm)); }
+function fillTx(tx, text, fm, editing){
+  tx.textContent = '';
+  const a = flagsOf(text, fm);
+  let s = 0;
+  for(let i = 1; i <= text.length; i++) if(i === text.length || a[i] !== a[s]){
+    let el = document.createTextNode(text.slice(s, i));
+    if(a[s] & FI){ const e = document.createElement('i'); e.append(el); el = e; }
+    if(a[s] & FB){ const e = document.createElement('b'); e.append(el); el = e; }
+    tx.append(el); s = i;
+  }
+  /* editando, um <br> no fim deixa a última linha vazia visível */
+  if(editing && text.endsWith('\n')) tx.append(document.createElement('br'));
+  tx._k = editing ? '' : fmKey(text, fm);
+}
+/* lê o texto em edição: letras, marcas de cada letra e a posição de cada nó do DOM */
+function readTx(tx){
+  const cs = [], fl = [], at = new Map(), nf = new Map(), base = parseFloat(getComputedStyle(tx).fontWeight) || 400;
+  let brk = false, lastBr = -1;
+  const add = (c, f) => { cs.push(c); fl.push(f); };
+  const nl = () => { if(cs.length && cs[cs.length - 1] !== '\n') add('\n', 0); };
+  const walk = (node, f) => {
+    if(node.nodeType === 3){
+      const d = node.data, m = new Array(d.length + 1);
+      if(brk && /[^\u200b\ufeff\r]/.test(d)){ nl(); brk = false; }
+      for(let i = 0; i < d.length; i++){
+        m[i] = cs.length;
+        const c = d[i];
+        if(c !== ZW && c !== '\ufeff' && c !== '\r') add(c === '\u00a0' ? ' ' : c, f);
+      }
+      m[d.length] = cs.length;
+      at.set(node, m); nf.set(node, f);
+      return;
+    }
+    if(node.nodeType !== 1) return;
+    const tag = node.nodeName;
+    if(tag === 'BR'){
+      if(brk){ nl(); brk = false; }
+      at.set(node, [cs.length, cs.length + 1]); lastBr = cs.length; add('\n', f);
+      return;
+    }
+    const block = /^(DIV|P|LI|H[1-6]|BLOCKQUOTE|PRE)$/.test(tag);
+    if(block) nl();
+    let g = f;
+    if(tag === 'B' || tag === 'STRONG') g |= FB;
+    if(tag === 'I' || tag === 'EM') g |= FI;
+    const st = node.style, w = st && st.fontWeight, fs = st && st.fontStyle;
+    if(w){ const v = /^bold/.test(w) ? 700 : /^(normal|lighter)$/.test(w) ? 400 : parseFloat(w); if(v >= 700 && v > base) g |= FB; else if(v) g &= ~FB; }
+    if(fs){ if(/italic|oblique/.test(fs)) g |= FI; else if(fs === 'normal') g &= ~FI; }
+    const s = cs.length;
+    for(const c of node.childNodes) walk(c, g);
+    at.set(node, [s, cs.length]);
+    if(block) brk = true;
+  };
+  for(const c of tx.childNodes) walk(c, 0);
+  /* o <br> do fim só deixa a linha vazia visível: não é texto */
+  if(lastBr >= 0 && lastBr === cs.length - 1){ cs.pop(); fl.pop(); }
+  return {tx, cs, fl, at, nf, text: cs.join('')};
+}
+function offOf(r, node, off){
+  const n = r.cs.length;
+  let m = r.at.get(node);
+  if(node.nodeType === 3) return m ? Math.min(m[Math.max(0, Math.min(off, m.length - 1))], n) : n;
+  if(node !== r.tx && !m) return n;
+  const kids = node.childNodes;
+  for(let j = off; j < kids.length; j++){ const k = r.at.get(kids[j]); if(k) return Math.min(k[0], n); }
+  return node === r.tx ? n : Math.min(m[m.length - 1], n);
+}
+/* posição no DOM de uma letra do texto em edição (fica no fim do trecho anterior, como ao digitar) */
+function txPoint(tx, k){
+  const w = document.createTreeWalker(tx, NodeFilter.SHOW_TEXT);
+  let t, last = null, c = 0;
+  while((t = w.nextNode())){
+    if(k <= c + t.data.length) return [t, k - c];
+    c += t.data.length; last = t;
+  }
+  return last ? [last, last.data.length] : [tx, 0];
+}
+function setSel(tx, a, b = a){
+  const [n1, o1] = txPoint(tx, a), [n2, o2] = txPoint(tx, b);
+  getSelection().setBaseAndExtent(n1, o1, n2, o2);
+}
+/* quebra o texto em linhas para desenhar num canvas, com a fonte certa em cada trecho */
+function richLines(g, text, fm, maxW, fontOf){
+  const a = flagsOf(text, fm), lines = [], W = (t, f) => { g.font = fontOf(f); return g.measureText(t).width; };
+  let cur = [], cw = 0, sp = [];
+  const push = () => { lines.push({p: cur, w: cw}); cur = []; cw = 0; sp = []; };
+  const put = (t, f, w) => { const l = cur[cur.length - 1]; if(l && l[1] === f) l[0] += t; else cur.push([t, f]); cw += w; };
+  let i = 0;
+  while(i < text.length){
+    const c = text[i];
+    if(c === '\n'){ push(); i++; continue; }
+    if(c === ' '){ sp.push(i); i++; continue; }
+    let j = i;
+    while(j < text.length && text[j] !== ' ' && text[j] !== '\n') j++;
+    const pcs = [];
+    for(let k = i; k < j;){ let e = k; while(e < j && a[e] === a[k]) e++; pcs.push([text.slice(k, e), a[k]]); k = e; }
+    const ww = pcs.reduce((s, [t, f]) => s + W(t, f), 0);
+    if(cur.length && cw + sp.reduce((s, k) => s + W(' ', a[k]), 0) + ww > maxW) push();
+    if(cur.length) for(const k of sp) put(' ', a[k], W(' ', a[k]));
+    sp = [];
+    if(ww <= maxW) for(const [t, f] of pcs) put(t, f, W(t, f));
+    else for(const [t, f] of pcs) for(const ch of t){ const w = W(ch, f); if(cur.length && cw + w > maxW) push(); put(ch, f, w); }
+    i = j;
+  }
+  push();
+  return lines;
+}
 function shapeOf(n, d){ return n.shape || (d === 0 ? 'pill' : d === 1 ? 'round' : 'line'); }
 function colorOf(N, id){
   let n = N[id], last = null;
@@ -628,25 +781,16 @@ function linkD(a, ad, ash, b, bd, bsh){
 /* tamanhos estimados (só para as miniaturas da tela inicial) */
 const cv = document.createElement('canvas').getContext('2d');
 function estSize(n, d){
-  const sh = shapeOf(n, d), fs = d === 0 ? 22 : d === 1 ? 17 : 15, fw = n.b || d === 0 ? 800 : d === 1 ? 600 : 500;
-  const maxW = Math.max(d === 0 ? 320 : d === 1 ? 260 : 240, n.img ? n.img.w + 60 : 0);
+  const sh = shapeOf(n, d), fs = d === 0 ? 22 : d === 1 ? 17 : 15, fw = d === 0 ? 800 : d === 1 ? 600 : 500, bw0 = d === 0 ? 900 : 800;
+  const minW = n.img ? n.img.w + 60 : 0, maxW = n.nw ? Math.max(n.nw, minW) : Math.max(d === 0 ? 320 : d === 1 ? 260 : 240, minW);
   const px = d === 0 ? 26 : d === 1 ? 16 : sh === 'line' ? 3 : 12, py = d === 0 ? 14 : d === 1 ? 9 : sh === 'line' ? 4.5 : 6;
   const bw = sh === 'line' ? 0 : 2, ic = n.icon ? fs * 1.3 : 0;
-  cv.font = `${n.i ? 'italic ' : ''}${fw} ${fs}px "Libre Franklin", system-ui, sans-serif`;
-  const inner = maxW - 2 * px - 2 * bw - ic, sp = cv.measureText(' ').width;
-  let lines = 0, widest = 0;
-  for(const para of String(n.text || ' ').split('\n')){
-    let w = 0; lines++;
-    for(const word of para.split(/ +/)){
-      const ww = Math.min(cv.measureText(word).width, inner);
-      if(w && w + sp + ww > inner){ widest = Math.max(widest, w); lines++; w = ww; }
-      else w = w ? w + sp + ww : ww;
-    }
-    widest = Math.max(widest, w);
-  }
+  const inner = maxW - 2 * px - 2 * bw - ic;
+  const rl = richLines(cv, String(n.text || ''), n.fm, inner, f => `${f & FI ? 'italic ' : ''}${f & FB ? bw0 : fw} ${fs}px "Libre Franklin", system-ui, sans-serif`);
+  const lines = rl.length, widest = Math.max(0, ...rl.map(l => l.w));
   const lh = d === 0 ? 1.2 : d === 1 ? 1.3 : 1.35;
   const tw = Math.max(Math.ceil(widest + ic), n.img ? n.img.w : 0), th = Math.ceil(lines * fs * lh) + (n.img ? Math.round(n.img.w * n.img.r) + 8 : 0);
-  return {w: tw + 2 * px + 2 * bw, h: th + 2 * py + (sh === 'line' ? 2 : 2 * bw)};
+  return {w: n.nw ? maxW : tw + 2 * px + 2 * bw, h: Math.max(th + 2 * py + (sh === 'line' ? 2 : 2 * bw), n.nh || 0)};
 }
 function fitText(t, max, font){
   cv.font = font; t = String(t).split('\n')[0];
@@ -667,7 +811,7 @@ function preview(m, big){
     }
     if(sh === 'line') ns += `<path d="M${p.x},${p.y + p.h - 1}h${p.w}" style="stroke:${col}" stroke-width="${p.d < 2 ? 3 : 2.4}" stroke-linecap="round"/>`;
     else ns += `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="${sh === 'pill' ? p.h / 2 : sh === 'rect' ? 2 : 10}" style="fill:${p.d === 0 ? col : `color-mix(in srgb, ${col} 15%, var(--nb))`};stroke:${col}" stroke-width="2"/>`;
-    const fs = p.d === 0 ? 22 : 17, fw = p.d === 0 || n.b ? 800 : 600, src = picSrc(m, n);
+    const wf = wholeFlags(n), fs = p.d === 0 ? 22 : 17, fw = p.d === 0 || wf & FB ? 800 : 600, src = picSrc(m, n);
     let ty = p.y + p.h / 2;
     if(src){
       const w = n.img.w, h = Math.round(n.img.w * n.img.r), top = p.y + (p.d === 0 ? 14 : p.d === 1 ? 9 : sh === 'line' ? 4 : 6) + (sh === 'line' ? 0 : 2);
@@ -676,7 +820,7 @@ function preview(m, big){
     }
     if(big && p.d <= 1 && fs * sc >= 8.5){
       const label = fitText((n.icon ? n.icon + ' ' : '') + n.text, p.w - (p.d === 0 ? 52 : 32), `${fw} ${fs}px "Libre Franklin", system-ui, sans-serif`);
-      ts += `<text x="${p.x + p.w / 2}" y="${ty}" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-weight="${fw}"${n.i ? ' font-style="italic"' : ''} style="fill:${p.d === 0 && sh !== 'line' ? 'var(--bg)' : 'var(--ink)'}">${esc(label)}</text>`;
+      ts += `<text x="${p.x + p.w / 2}" y="${ty}" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-weight="${fw}"${wf & FI ? ' font-style="italic"' : ''} style="fill:${p.d === 0 && sh !== 'line' ? 'var(--bg)' : 'var(--ink)'}">${esc(label)}</text>`;
     }
   }
   return `<svg viewBox="${x0 - pad} ${y0 - pad} ${vw} ${vh}" preserveAspectRatio="xMidYMid meet" font-family="Libre Franklin, system-ui, sans-serif" aria-hidden="true"><g fill="none" stroke-linecap="round">${ls}</g>${ns}${ts}</svg>`;
@@ -869,7 +1013,7 @@ function createTour(){
   const c = top('Organizar', 'r', 1);
   add(c, 'Arraste uma ideia para qualquer lugar'); add(c, 'Solte sobre outra ideia para mudar de ramo'); add(c, 'Espaço recolhe ou expande'); add(c, `Delete exclui, ${MOD}+Z desfaz`);
   const d = top('Formatar', 'l', 3);
-  add(d, `Negrito com ${MOD}+B`, {b: true}); add(d, `Itálico com ${MOD}+I`, {i: true}); add(d, 'Cores, formatos e emojis na barra de baixo', {icon: '🎨'});
+  add(d, `Negrito com ${MOD}+B`, {fm: [[0, 7, FB]]}); add(d, `Itálico com ${MOD}+I`, {fm: [[0, 7, FI]]}); add(d, 'Selecione as palavras antes, editando o texto'); add(d, 'Cores, formatos e emojis na barra de baixo', {icon: '🎨'});
   const e = top('Encontrar', 'l', 4);
   add(e, `${MOD}+F busca no mapa inteiro`); add(e, 'O botão de enquadrar mostra tudo');
   const f = top('Seus dados', 'l', 5);
@@ -1102,15 +1246,14 @@ function render(o = {}){
     if(!el){
       el = document.createElement('div');
       el.dataset.id = id;
-      el.innerHTML = '<span class="pw"><img alt="" draggable="false"><span class="rz" title="Arraste para mudar o tamanho"></span></span><span class="ic"></span><span class="tx"></span><button class="fd" type="button" tabindex="-1"></button>';
+      el.innerHTML = '<span class="pw"><img alt="" draggable="false"><span class="rz" title="Arraste para mudar o tamanho"></span></span><span class="ic"></span><span class="tx"></span><button class="fd" type="button" tabindex="-1"></button><span class="bz" title="Arraste para mudar o tamanho do balão (dois cliques voltam ao automático)"></span>';
       nodesBox.appendChild(el); els.set(id, el);
     }
     if(n.p && !linkEls.has(id)){ const pth = document.createElementNS(SVGNS, 'path'); linksSvg.appendChild(pth); linkEls.set(id, pth); }
     const src = picSrc(cur, n);
     let cls = `nd d${Math.min(d, 2)} s-${shapeOf(n, d)}`;
     if(src) cls += ' pic';
-    if(n.b) cls += ' b';
-    if(n.i) cls += ' i';
+    if(n.nw || n.nh) cls += ' sz';
     if(side === 'l') cls += ' L';
     if(d > 0 && n.kids.length) cls += ' kids';
     if(d > 0 && n.fold) cls += ' fold';
@@ -1121,18 +1264,21 @@ function render(o = {}){
     if(el.className !== cls) el.className = cls;
     el.style.setProperty('--c', cvar(colorOf(N, id)));
     const [pw, ic, tx, fd] = el.children, im = pw.firstChild;
+    let maxW = '', width = '';
     if(src){
-      const w = Math.round(n.img.w), h = Math.max(1, Math.round(n.img.w * n.img.r)), mw = Math.max(MAXW[Math.min(d, 2)], w + 60) + 'px';
+      const w = Math.round(n.img.w), h = Math.max(1, Math.round(n.img.w * n.img.r));
       if(im.getAttribute('src') !== src) im.setAttribute('src', src);
       if(im.getAttribute('width') !== String(w)) im.setAttribute('width', w);
       if(im.getAttribute('height') !== String(h)) im.setAttribute('height', h);
-      if(el.style.maxWidth !== mw) el.style.maxWidth = mw;
-    } else {
-      if(im.hasAttribute('src')) im.removeAttribute('src');
-      if(el.style.maxWidth) el.style.maxWidth = '';
-    }
+      maxW = Math.max(MAXW[Math.min(d, 2)], w + 60) + 'px';
+    } else if(im.hasAttribute('src')) im.removeAttribute('src');
+    if(n.nw){ width = Math.max(n.nw, src ? Math.round(n.img.w) + 60 : 0) + 'px'; maxW = 'none'; }
+    const minH = n.nh ? n.nh + 'px' : '';
+    if(el.style.maxWidth !== maxW) el.style.maxWidth = maxW;
+    if(el.style.width !== width) el.style.width = width;
+    if(el.style.minHeight !== minH) el.style.minHeight = minH;
     if(ic.textContent !== (n.icon || '')) ic.textContent = n.icon || '';
-    if(!(editing && editing.id === id) && tx.textContent !== n.text) tx.textContent = n.text;
+    if(!(editing && editing.id === id) && tx._k !== fmKey(n.text, n.fm)) fillTx(tx, n.text, n.fm);
     if(d > 0 && n.kids.length){
       const cnt = n.fold ? String(countDesc(N, id)) : '';
       if(fd.textContent !== cnt) fd.textContent = cnt;
@@ -1191,8 +1337,6 @@ function drawLinks(){
 function applyCam(){
   world.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.k})`;
   const g = 24 * cam.k;
-  stage.style.backgroundSize = `${g}px ${g}px`;
-  stage.style.backgroundPosition = `${cam.x}px ${cam.y}px`;
   zPct.textContent = Math.round(cam.k * 100) + '%';
 }
 function camTo(x, y, k, animate = true){
@@ -1346,7 +1490,16 @@ function setProp(fn){
   fn(cur.nodes[sel]);
   render({animate: false}); changed();
 }
-function toggleStyle(k){ setProp(n => { if(n[k]) delete n[k]; else n[k] = true; }); }
+function toggleStyle(k){
+  const bit = k === 'b' ? FB : FI;
+  if(editing){ fmtEdit(bit); return; }
+  setProp(n => {
+    const a = flagsOf(n.text, n.fm), on = !(flagsIn(n.text, a) & bit);
+    for(let i = 0; i < a.length; i++) a[i] = on ? a[i] | bit : a[i] & ~bit;
+    setFm(n, a);
+  });
+  updateBI();
+}
 function dest(t){
   const N = cur.nodes;
   if(t.mode === 'child') return {np: t.id, idx: N[t.id].kids.length, side: t.side};
@@ -1416,36 +1569,57 @@ function startEdit(id, o = {}){
   const el = els.get(id);
   if(!el) return;
   if(sel !== id) select(id, {say: false});
-  const tx = el.querySelector('.tx');
-  editing = {id, before: cur.nodes[id].text, isNew: !!o.isNew};
-  if(o.text != null) tx.textContent = o.text;
+  const tx = el.querySelector('.tx'), n = cur.nodes[id];
+  editing = {id, before: {t: n.text, f: n.fm ? n.fm.map(r => r.slice()) : null}, isNew: !!o.isNew, snap: o.isNew ? null : snapState(),
+    range: null, hist: [], fut: [], hk: null, ht: 0, zw: false};
+  /* começar a digitar troca o texto e mantém o negrito/itálico que valia para o texto inteiro */
+  const wf = o.text != null ? wholeFlags(n) : 0;
+  if(o.text != null){
+    if(wf && !o.text){ fillTx(tx, ZW, [[0, 1, wf]], true); editing.zw = true; }
+    else fillTx(tx, o.text, wf ? [[0, o.text.length, wf]] : null, true);
+  }
   el.classList.add('edit');
   tx.contentEditable = 'true';
   tx.spellcheck = true;
   tx.focus({preventScroll: true});
-  const r = document.createRange();
-  r.selectNodeContents(tx);
-  if(!o.all) r.collapse(false);
-  const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+  if(editing.zw) caretAfterZw(tx);
+  else { const len = readTx(tx).cs.length; setSel(tx, o.all ? 0 : len, len); }
   closePops();
   if(o.text != null) render({animate: false});
+  updateBI();
 }
+/* texto da edição pronto para guardar: sem espaços nas pontas, no máximo duas linhas vazias seguidas */
+function readEdit(tx){
+  const r = readTx(tx), cs = [], fl = [];
+  for(let i = 0; i < r.cs.length; i++){
+    if(r.cs[i] === '\n' && cs.length > 1 && cs[cs.length - 1] === '\n' && cs[cs.length - 2] === '\n') continue;
+    cs.push(r.cs[i]); fl.push(r.fl[i]);
+  }
+  let s = 0, e = cs.length;
+  while(s < e && /\s/.test(cs[s])) s++;
+  while(e > s && /\s/.test(cs[e - 1])) e--;
+  e = Math.min(e, s + 2000);
+  const text = cs.slice(s, e).join('');
+  return {text, fm: fmOf(flagsOf(text, fmOf(Uint8Array.from(fl.slice(s, e)))))};
+}
+function sameFm(a, b){ return fmKey('', a) === fmKey('', b); }
 function commitEdit(o = {}){
   if(!editing) return;
-  const {id, before, isNew} = editing;
+  const {id, before, isNew, snap} = editing;
   editing = null;
   const el = els.get(id), n = cur && cur.nodes[id];
   if(!el || !n) return;
   const tx = el.querySelector('.tx');
-  let t = tx.innerText.replace(/ /g, ' ').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, 2000);
+  let v = readEdit(tx);
+  if(!v.text) v = {text: before.t, fm: before.f};
   tx.contentEditable = 'false';
   el.classList.remove('edit');
-  if(!t) t = before;
-  tx.textContent = t;
-  if(t !== before){
-    if(!isNew) pushUndo();
-    n.text = t;
-    if(id === cur.root && cur.at){ cur.title = t.split('\n')[0].slice(0, 120); mapTitle.value = cur.title; }
+  fillTx(tx, v.text, v.fm);
+  if((v.text !== before.t || !sameFm(v.fm, before.f)) && !isNew && snap){ undo.push({s: snap, sel: id}); if(undo.length > 200) undo.shift(); redo.length = 0; updateUndo(); }
+  if(v.text !== n.text || !sameFm(v.fm, n.fm)){
+    n.text = v.text;
+    if(v.fm) n.fm = v.fm; else delete n.fm;
+    if(id === cur.root && cur.at){ cur.title = v.text.split('\n')[0].slice(0, 120); mapTitle.value = cur.title; }
     changed();
   }
   render({animate: false});
@@ -1455,25 +1629,201 @@ function cancelEdit(){
   if(!editing) return;
   const {id, before} = editing;
   editing = null;
-  const el = els.get(id);
-  if(el){ const tx = el.querySelector('.tx'); tx.contentEditable = 'false'; el.classList.remove('edit'); tx.textContent = before; }
+  const el = els.get(id), n = cur && cur.nodes[id];
+  if(el){ const tx = el.querySelector('.tx'); tx.contentEditable = 'false'; el.classList.remove('edit'); fillTx(tx, before.t, before.f); }
+  if(n && (n.text !== before.t || !sameFm(n.fm, before.f))){ n.text = before.t; if(before.f) n.fm = before.f; else delete n.fm; changed(); }
   render({animate: false});
   stage.focus({preventScroll: true});
 }
+/* trocou de janela ou de aba no meio da edição: guarda o que já foi digitado e deixa a edição aberta, com o cursor onde estava */
+function keepEdit(){
+  const tx = edTx(), n = cur && cur.nodes[editing.id];
+  if(!tx || !n) return;
+  const s = getSelection();
+  if(s.rangeCount && tx.contains(s.anchorNode)) editing.range = s.getRangeAt(0).cloneRange();
+  const v = readEdit(tx);
+  if(v.text && (v.text !== n.text || !sameFm(v.fm, n.fm))){
+    n.text = v.text;
+    if(v.fm) n.fm = v.fm; else delete n.fm;
+    if(editing.id === cur.root && cur.at){ cur.title = v.text.split('\n')[0].slice(0, 120); mapTitle.value = cur.title; }
+    changed();
+  }
+}
+function backToEdit(){
+  if(!editing || view !== 'editor') return;
+  const tx = edTx();
+  if(!tx || document.activeElement === tx) return;
+  tx.focus({preventScroll: true});
+  if(editing.range){ const s = getSelection(); s.removeAllRanges(); s.addRange(editing.range); }
+}
+function edTx(){ const el = editing && els.get(editing.id); return el ? el.querySelector('.tx') : null; }
+
+/* ---------- editando: negrito e itálico nas palavras selecionadas ---------- */
+let composing = false, biT = 0;
+function edRange(tx){
+  const s = getSelection();
+  if(s.rangeCount){ const r = s.getRangeAt(0); if(tx.contains(r.startContainer) && tx.contains(r.endContainer)) return r; }
+  const r = editing && editing.range;
+  return r && tx.contains(r.startContainer) && tx.contains(r.endContainer) ? r : null;
+}
+function edSpan(tx, r){
+  const g = edRange(tx);
+  if(!g) return {a: r.cs.length, b: r.cs.length, node: null};
+  const a = offOf(r, g.startContainer, g.startOffset), b = offOf(r, g.endContainer, g.endOffset);
+  return {a: Math.min(a, b), b: Math.max(a, b), node: g.collapsed ? g.startContainer : null};
+}
+/* marcas que a próxima letra digitada vai receber */
+function caretFlags(r, sp){
+  if(sp.node && sp.node.nodeType === 3 && r.nf.has(sp.node)) return r.nf.get(sp.node);
+  return sp.a > 0 ? r.fl[sp.a - 1] : r.fl.length ? r.fl[0] : 0;
+}
+function caretAfterZw(tx){
+  const w = document.createTreeWalker(tx, NodeFilter.SHOW_TEXT);
+  let t;
+  while((t = w.nextNode())){ const i = t.data.indexOf(ZW); if(i >= 0){ getSelection().setBaseAndExtent(t, i + 1, t, i + 1); return; } }
+}
+/* tira o marcador invisível que guarda o estilo da próxima letra */
+function dropZw(tx){
+  if(!editing || !editing.zw) return;
+  editing.zw = false;
+  const w = document.createTreeWalker(tx, NodeFilter.SHOW_TEXT), ts = [];
+  let t;
+  while((t = w.nextNode())) if(t.data.includes(ZW)) ts.push(t);
+  for(const t of ts){
+    for(let i = t.data.length - 1; i >= 0; i--) if(t.data[i] === ZW) t.deleteData(i, 1);
+    if(!t.data){ let p = t.parentNode; t.remove(); while(p && p !== tx && !p.firstChild){ const q = p.parentNode; p.remove(); p = q; } }
+  }
+}
+function zwCheck(tx){
+  if(!editing || !editing.zw || composing) return;
+  const s = getSelection(), n = s.anchorNode, o = s.anchorOffset;
+  if(!(s.isCollapsed && n && n.nodeType === 3 && tx.contains(n) && o > 0 && n.data[o - 1] === ZW)) dropZw(tx);
+}
+function edState(tx){ const r = readTx(tx), sp = edSpan(tx, r); return {t: r.text, f: fmOf(Uint8Array.from(r.fl)), a: sp.a, b: sp.b}; }
+/* desfazer dentro da edição: guarda o estado antes de cada mudança */
+function edPush(kind){
+  const tx = edTx();
+  if(!tx) return;
+  const now = Date.now(), h = editing.hist;
+  if(kind === 'fmt' || !h.length || editing.hk == null || now - editing.ht > 900 || (kind === 'del') !== (editing.hk === 'del') || (kind === 'ins' && editing.hk === 'sp' && editing.hw)){
+    h.push(edState(tx)); if(h.length > 100) h.shift();
+    editing.hw = false;
+  }
+  if(kind === 'ins') editing.hw = true;
+  editing.hk = kind === 'fmt' ? null : kind; editing.ht = now; editing.fut.length = 0;
+}
+function edUndo(back){
+  const tx = edTx();
+  if(!tx || composing) return;
+  const from = back ? editing.fut : editing.hist, to = back ? editing.hist : editing.fut;
+  if(!from.length) return;
+  to.push(edState(tx));
+  const st = from.pop();
+  editing.hk = null; editing.zw = false;
+  fillTx(tx, st.t, st.f, true); setSel(tx, st.a, st.b);
+  render({animate: false}); updateBI();
+}
+function edRebuild(tx, text, fl, a, b, zf){
+  let t = text, f = fl;
+  if(zf != null){
+    t = text.slice(0, a) + ZW + text.slice(a);
+    f = new Uint8Array(t.length); f.set(fl.subarray(0, a), 0); f[a] = zf; f.set(fl.subarray(a), a + 1);
+  }
+  editing.zw = zf != null;
+  fillTx(tx, t, fmOf(f), true);
+  if(zf != null) caretAfterZw(tx); else setSel(tx, a, b);
+  render({animate: false}); updateBI();
+}
+/* Ctrl+B / Ctrl+I editando: vale para a seleção; sem seleção, para a palavra do cursor ou para o que vier a ser digitado */
+const WORD = /[\p{L}\p{N}\p{M}\p{Pc}'’-]/u;
+function fmtEdit(bit){
+  const tx = edTx();
+  if(!tx || composing) return;
+  tx.focus({preventScroll: true});
+  const r = readTx(tx), sp = edSpan(tx, r), text = r.text, fl = Uint8Array.from(r.fl);
+  let {a, b} = sp;
+  edPush('fmt');
+  if(a === b && !(a > 0 && a < text.length && WORD.test(text[a - 1]) && WORD.test(text[a]))){
+    edRebuild(tx, text, fl, a, a, caretFlags(r, sp) ^ bit);
+    return;
+  }
+  let s = a, e = b;
+  if(a === b){ while(s > 0 && WORD.test(text[s - 1])) s--; while(e < text.length && WORD.test(text[e])) e++; }
+  const on = !(flagsIn(text, fl, s, e) & bit);
+  for(let i = s; i < e; i++) fl[i] = on ? fl[i] | bit : fl[i] & ~bit;
+  edRebuild(tx, text, fl, a, b);
+}
+/* colar e quebrar linha: texto simples, com o estilo de onde está o cursor */
+function edInsert(str){
+  const tx = edTx();
+  if(!tx || composing) return;
+  edPush('fmt');
+  const r = readTx(tx), sp = edSpan(tx, r), f = caretFlags(r, sp), text = r.text, fl = Uint8Array.from(r.fl);
+  str = String(str).replace(/\r\n?/g, '\n').replace(/[\u200b\ufeff]/g, '').replace(/\u00a0/g, ' ').slice(0, 4000);
+  const t = text.slice(0, sp.a) + str + text.slice(sp.b), g = new Uint8Array(t.length);
+  g.set(fl.subarray(0, sp.a), 0); g.fill(f, sp.a, sp.a + str.length); g.set(fl.subarray(sp.b), sp.a + str.length);
+  /* depois de uma quebra de linha o navegador digitaria no trecho seguinte: o marcador mantém o estilo */
+  const end = sp.a + str.length;
+  edRebuild(tx, t, g, end, end, str.endsWith('\n') ? f : null);
+}
+/* botões B e I acesos conforme o texto selecionado */
+function biFlags(){
+  const n = cur && sel && cur.nodes[sel];
+  if(!n) return 0;
+  const tx = editing && editing.id === sel ? edTx() : null;
+  if(tx){
+    const r = readTx(tx), sp = edSpan(tx, r);
+    return sp.a === sp.b ? caretFlags(r, sp) : flagsIn(r.text, r.fl, sp.a, sp.b);
+  }
+  return wholeFlags(n);
+}
+function updateBI(){
+  const f = biFlags();
+  $('#fBold').setAttribute('aria-pressed', String(!!(f & FB)));
+  $('#fItal').setAttribute('aria-pressed', String(!!(f & FI)));
+}
+document.addEventListener('selectionchange', () => {
+  if(!editing) return;
+  const tx = edTx(), s = getSelection();
+  if(!tx || !s.rangeCount || !tx.contains(s.anchorNode)) return;
+  editing.range = s.getRangeAt(0).cloneRange();
+  zwCheck(tx);
+  cancelAnimationFrame(biT); biT = requestAnimationFrame(() => { if(editing) updateBI(); });
+});
+nodesBox.addEventListener('compositionstart', () => { composing = true; });
+nodesBox.addEventListener('compositionend', () => { composing = false; setTimeout(() => { const tx = edTx(); if(tx) zwCheck(tx); }, 0); });
+nodesBox.addEventListener('beforeinput', e => {
+  if(!editing || !(e.target.classList && e.target.classList.contains('tx'))) return;
+  const it = e.inputType || '';
+  if(it === 'historyUndo' || it === 'historyRedo'){ e.preventDefault(); edUndo(it === 'historyRedo'); }
+  else if(it === 'formatBold'){ e.preventDefault(); fmtEdit(FB); }
+  else if(it === 'formatItalic'){ e.preventDefault(); fmtEdit(FI); }
+  else if(it.startsWith('format')) e.preventDefault();
+  else if(it === 'insertParagraph'){ e.preventDefault(); commitEdit(); }
+  else if(it === 'insertLineBreak'){ e.preventDefault(); edInsert('\n'); }
+  else if(it === 'insertFromDrop' || it === 'deleteByDrag') e.preventDefault();
+  else edPush(it.startsWith('delete') ? 'del' : e.data && /^\s+$/.test(e.data) ? 'sp' : 'ins');
+});
 nodesBox.addEventListener('input', () => { if(editing) render({animate: false}); });
 nodesBox.addEventListener('focusout', e => {
-  if(editing && e.target.classList && e.target.classList.contains('tx') && !(e.relatedTarget && fmt.contains(e.relatedTarget))) commitEdit({noFocus: true});
+  if(!editing || !(e.target.classList && e.target.classList.contains('tx'))) return;
+  if(e.relatedTarget && fmt.contains(e.relatedTarget)) return;
+  if(!e.relatedTarget && (!document.hasFocus() || document.visibilityState === 'hidden')){ keepEdit(); return; }
+  commitEdit({noFocus: true});
+});
+window.addEventListener('focus', () => {
+  if(view !== 'editor' || !cur) return;
+  setTimeout(() => {
+    if(editing) backToEdit();
+    else if(document.activeElement === document.body) stage.focus({preventScroll: true});
+  }, 0);
 });
 nodesBox.addEventListener('paste', e => {
   if(!editing) return;
   e.preventDefault();
   e.stopPropagation();
   const t = (e.clipboardData && e.clipboardData.getData('text/plain')) || '';
-  if(!document.execCommand('insertText', false, t)){
-    const s = getSelection();
-    if(s.rangeCount){ const r = s.getRangeAt(0); r.deleteContents(); r.insertNode(document.createTextNode(t)); r.collapse(false); }
-    render({animate: false});
-  }
+  if(t) edInsert(t);
 });
 
 /* ---------- editor: teclado ---------- */
@@ -1527,7 +1877,13 @@ document.addEventListener('keydown', e => {
     else if(k === 'Tab' && !e.isComposing){ e.preventDefault(); commitEdit(); if(!e.shiftKey) addChild(); }
     else if(k === 'Escape'){ e.preventDefault(); cancelEdit(); }
     else if(mod && lk === 'p' && !standalone()){ e.preventDefault(); printMap(); }
-    else if(mod && (lk === 'b' || lk === 'i' || lk === 'u')) e.preventDefault();
+    else if(mod && lk === 'b'){ e.preventDefault(); fmtEdit(FB); }
+    else if(mod && lk === 'i'){ e.preventDefault(); fmtEdit(FI); }
+    else if(mod && lk === 'u') e.preventDefault();
+    else if(mod && lk === 'z'){ e.preventDefault(); edUndo(e.shiftKey); }
+    else if(mod && lk === 'y'){ e.preventDefault(); edUndo(true); }
+    else if(k === 'Enter' && e.shiftKey && !e.isComposing){ e.preventDefault(); edInsert('\n'); }
+    else if(editing.zw && /^(Backspace|Delete|Arrow|Home|End|Page)/.test(k)) dropZw(edTx());
     return;
   }
   const t = e.target, inStage = t === document.body || t === stage || stage.contains(t), inField = t.matches && t.matches('input,textarea');
@@ -1564,7 +1920,8 @@ document.addEventListener('keydown', e => {
 /* copiar e colar ramos (também aceita listas de texto com recuo) */
 function grab(id){
   const n = cur.nodes[id], o = {text: n.text};
-  for(const k of ['shape', 'b', 'i', 'icon', 'fold', 'mx', 'my']) if(n[k]) o[k] = n[k];
+  for(const k of ['shape', 'icon', 'fold', 'mx', 'my', 'nw', 'nh']) if(n[k]) o[k] = n[k];
+  if(n.fm) o.fm = n.fm.map(r => r.slice());
   if(Number.isInteger(n.color) && !n.auto) o.color = n.color;
   const src = picSrc(cur, n);
   if(src){ o.img = {w: n.img.w, r: n.img.r}; o.imgSrc = src; }
@@ -1593,7 +1950,8 @@ function pasteTree(trees){
   pushUndo();
   const put = (o, p, top) => {
     const id = uid(), n = {id, p, kids: [], text: o.text || 'Sem texto'};
-    for(const k of ['shape', 'b', 'i', 'icon', 'fold']) if(o[k]) n[k] = o[k];
+    for(const k of ['shape', 'icon', 'fold', 'nw', 'nh']) if(o[k]) n[k] = o[k];
+    if(o.fm) setFm(n, flagsOf(n.text, o.fm));
     if(!top) for(const k of ['mx', 'my']) if(Number.isFinite(o[k])) n[k] = o[k];
     if(Number.isInteger(o.color)) n.color = o.color;
     if(o.img && typeof o.imgSrc === 'string'){ const key = uid('i'); cur.imgs = cur.imgs || {}; cur.imgs[key] = o.imgSrc; n.img = {id: key, w: o.img.w, r: o.img.r}; }
@@ -1652,6 +2010,17 @@ document.addEventListener('paste', e => {
 stage.addEventListener('pointerdown', e => {
   if(e.pointerType === 'mouse' && e.button !== 0 && e.button !== 1) return;
   if(e.target.closest('.fd')) return;
+  const bz = e.button === 1 ? null : e.target.closest('.bz');
+  if(bz){
+    const id = bz.closest('.nd').dataset.id, n = cur.nodes[id], p = L.P.get(id);
+    if(!n || !p) return;
+    if(editing) commitEdit({noFocus: true});
+    ptrs.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    gesture = {type: 'bsize', id, x0: e.clientX, y0: e.clientY, w0: p.w, h0: p.h, fx: (p.d === 0 ? 2 : 1) * (p.side === 'l' ? -1 : 1), before: {s: snapState(), sel}, moved: false};
+    e.preventDefault();
+    stage.focus({preventScroll: true});
+    return;
+  }
   const rz = e.button === 1 ? null : e.target.closest('.rz');
   if(rz){
     const id = rz.closest('.nd').dataset.id, n = cur.nodes[id], p = L.P.get(id);
@@ -1703,6 +2072,14 @@ window.addEventListener('pointermove', e => {
     if(w !== n.img.w){ n.img.w = w; g.moved = true; render({animate: false}); }
     return;
   }
+  if(g.type === 'bsize'){
+    const n = cur && cur.nodes[g.id];
+    if(!n) return;
+    const w = Math.round(clamp(g.w0 + (e.clientX - g.x0) / cam.k * g.fx, 48, 1200));
+    const h = Math.round(clamp(g.h0 + (e.clientY - g.y0) / cam.k * 2, 20, 1200));
+    if(w !== n.nw || h !== n.nh){ n.nw = w; n.nh = h; g.moved = true; render({animate: false}); }
+    return;
+  }
   const dx = e.clientX - g.x0, dy = e.clientY - g.y0;
   if(!g.moved && Math.hypot(dx, dy) < 5) return;
   if(g.type === 'pan'){
@@ -1726,8 +2103,18 @@ function onUp(e){
   gesture = null;
   stage.classList.remove('panning');
   if(!g || !cur) return;
-  if(g.type === 'resize'){
-    if(g.moved){ undo.push(g.before); if(undo.length > 200) undo.shift(); redo.length = 0; updateUndo(); changed(); }
+  if(g.type === 'resize' || g.type === 'bsize'){
+    if(g.moved){
+      const n = cur.nodes[g.id], el = els.get(g.id);
+      if(g.type === 'bsize' && n && el && n.nh){
+        const keep = el.style.minHeight;
+        el.style.minHeight = '';
+        const natural = el.offsetHeight;
+        el.style.minHeight = keep;
+        if(n.nh <= natural + 4){ delete n.nh; render({animate: false}); }
+      }
+      undo.push(g.before); if(undo.length > 200) undo.shift(); redo.length = 0; updateUndo(); changed();
+    }
     return;
   }
   if(g.type === 'pan' && !g.moved && e.type === 'pointerup') select(null);
@@ -1739,6 +2126,14 @@ function onUp(e){
 window.addEventListener('pointerup', onUp);
 window.addEventListener('pointercancel', onUp);
 stage.addEventListener('dblclick', e => {
+  const hd = e.target.closest('.bz, .rz');
+  if(hd){
+    const id = hd.closest('.nd').dataset.id;
+    select(id, {scroll: false, say: false});
+    if(hd.classList.contains('bz')) setProp(n => { delete n.nw; delete n.nh; });
+    else setProp(n => { if(n.img) n.img.w = n.img.o || 240; });
+    return;
+  }
   const nd = e.target.closest('.nd');
   if(nd && !e.target.closest('.fd')) startEdit(nd.dataset.id);
 });
@@ -1845,8 +2240,7 @@ function updateFmt(){
   fmt.hidden = !show;
   if(!show){ closePops(); return; }
   const n = cur.nodes[sel];
-  $('#fBold').setAttribute('aria-pressed', String(!!n.b));
-  $('#fItal').setAttribute('aria-pressed', String(!!n.i));
+  updateBI();
   $('#fFold').disabled = !n.p || !n.kids.length;
   $('#fFold').setAttribute('aria-label', n.fold ? 'Expandir ramo' : 'Recolher ramo');
   $('#fDel').disabled = !n.p;
@@ -1863,6 +2257,7 @@ function openPop(id, btn, kb){
     const v = b.dataset.c != null ? b.dataset.c : b.dataset.s != null ? b.dataset.s : b.dataset.e;
     b.setAttribute('aria-pressed', String(v === curVal));
   }
+  if(id === 'pShape') p.querySelector('[data-s="autosize"]').disabled = !(n.nw || n.nh);
   p.hidden = false; popOpen = p; popBtn = btn;
   btn.setAttribute('aria-expanded', 'true');
   const ed = $('#ed').getBoundingClientRect(), r = btn.getBoundingClientRect();
@@ -1904,7 +2299,11 @@ $('#pColor').addEventListener('click', popPick(b => {
     else n.color = +v;
   });
 }));
-$('#pShape').addEventListener('click', popPick(b => { const v = b.dataset.s; setProp(n => { if(v === 'auto') delete n.shape; else n.shape = v; }); }));
+$('#pShape').addEventListener('click', popPick(b => {
+  const v = b.dataset.s;
+  if(b.disabled) return;
+  setProp(n => { if(v === 'autosize'){ delete n.nw; delete n.nh; } else if(v === 'auto') delete n.shape; else n.shape = v; });
+}));
 $('#pEmoji').addEventListener('click', popPick(b => { const v = b.dataset.e; setProp(n => { if(v) n.icon = v; else delete n.icon; }); }));
 for(const id of ['pColor', 'pShape', 'pEmoji', 'pImg']) $('#' + id).addEventListener('keydown', e => { if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); closePops(); } });
 $('#pImg').addEventListener('click', e => {
@@ -1970,7 +2369,8 @@ async function insertImage(id, file){
   const key = uid('i');
   cur.imgs = cur.imgs || {};
   cur.imgs[key] = r.src;
-  cur.nodes[id].img = {id: key, w: Math.round(clamp(r.nw, 40, 240)), r: Math.round(r.ratio * 1e4) / 1e4};
+  const w0 = Math.round(clamp(r.nw, 40, 240));
+  cur.nodes[id].img = {id: key, w: w0, r: Math.round(r.ratio * 1e4) / 1e4, o: w0};
   render(); select(id, {scroll: false}); changed();
   toast('Imagem adicionada. Arraste o quadradinho no canto para mudar o tamanho.');
 }
@@ -2098,28 +2498,13 @@ function tint(hex, a){
   const n = parseInt(hex.slice(1), 16), m = c => Math.round(c * a + 255 * (1 - a));
   return `rgb(${m(n >> 16)},${m((n >> 8) & 255)},${m(n & 255)})`;
 }
-function wrapText(g, text, maxW){
-  const out = [], fits = s => g.measureText(s).width <= maxW;
-  for(const para of String(text).split('\n')){
-    let line = '';
-    for(const word of para.split(' ')){
-      const t = line ? line + ' ' + word : word;
-      if(fits(t)){ line = t; continue; }
-      if(line){ out.push(line); line = ''; }
-      if(fits(word)){ line = word; continue; }
-      for(const ch of word){ if(line && !fits(line + ch)){ out.push(line); line = ch; } else line += ch; }
-    }
-    out.push(line);
-  }
-  return out;
-}
 async function renderPage(withPics = true){
   const DPI = 200, MM = DPI / 25.4, cw = Math.round(297 * MM), ch = Math.round(210 * MM), mg = 10 * MM;
   const c = document.createElement('canvas');
   c.width = cw; c.height = ch;
   const g = c.getContext('2d'), N = cur.nodes, b = printBox(), bw = b.x1 - b.x0, bh = b.y1 - b.y0;
   g.fillStyle = '#fff'; g.fillRect(0, 0, cw, ch);
-  try{ await Promise.all(['500 15px', '600 17px', '800 22px', '800 15px', '700 13px'].map(f => document.fonts.load(f + ' "Libre Franklin"'))); }catch(e){}
+  try{ await Promise.all(['500 15px', '600 17px', '800 22px', '800 15px', '800 17px', '900 22px', '700 13px', 'italic 500 15px', 'italic 600 17px', 'italic 800 15px', 'italic 800 17px', 'italic 800 22px', 'italic 900 22px'].map(f => document.fonts.load(f + ' "Libre Franklin"'))); }catch(e){}
   const s = Math.min((cw - 2 * mg) / bw, (ch - 2 * mg) / bh, DPI / 96);
   g.setTransform(s, 0, 0, s, (cw - bw * s) / 2 - b.x0 * s, (ch - bh * s) / 2 - b.y0 * s);
   g.lineCap = 'round'; g.lineJoin = 'round';
@@ -2140,7 +2525,8 @@ async function renderPage(withPics = true){
 function drawNode(g, id, n, p, color, withPics){
   const d = p.d, line = shapeOf(n, d) === 'line', sh = shapeOf(n, d);
   const fs = d === 0 ? 22 : d === 1 ? 17 : 15, lh = (d === 0 ? 1.2 : d === 1 ? 1.3 : 1.35) * fs;
-  const fw = n.b || d === 0 ? 800 : d === 1 ? 600 : 500;
+  const fw = d === 0 ? 800 : d === 1 ? 600 : 500, bw = d === 0 ? 900 : 800;
+  const fontOf = f => `${f & FI ? 'italic ' : ''}${f & FB ? bw : fw} ${fs}px "Libre Franklin", system-ui, sans-serif`;
   const bt = line ? 0 : 2, bb = line ? (d < 2 ? 3 : 2) : 2, bs = line ? 0 : 2;
   const [pt, px, pb] = d === 0 ? [14, line ? 4 : 26, 14] : d === 1 ? [9, line ? 4 : 16, 9] : line ? [4, 3, 5] : [6, 12, 6];
   if(line){ g.fillStyle = color; g.fillRect(p.x, p.y + p.h - bb, p.w, bb); }
@@ -2161,15 +2547,22 @@ function drawNode(g, id, n, p, color, withPics){
     g.restore();
     ih = h + 8;
   }
-  g.font = `${n.i ? 'italic ' : ''}${fw} ${fs}px "Libre Franklin", system-ui, sans-serif`;
+  g.font = fontOf(0);
   g.textBaseline = 'middle';
   if('letterSpacing' in g) g.letterSpacing = d === 0 ? '-0.22px' : '0px';
   const icon = n.icon || '', iw = icon ? g.measureText(icon).width + 6 : 0;
-  const x = p.x + bs + px, lines = wrapText(g, n.text, p.w - 2 * bs - 2 * px - iw + fs * 0.35);
+  const x = p.x + bs + px, lines = richLines(g, n.text, n.fm, p.w - 2 * bs - 2 * px - iw + fs * 0.35, fontOf);
   const top = p.y + bt + pt + ih, inner = p.h - bt - bb - pt - pb - ih, y = top + (inner - lines.length * lh) / 2;
-  g.fillStyle = d === 0 && !line ? '#ffe3dc' : INK;
-  if(icon) g.fillText(icon, x, top + inner / 2);
-  lines.forEach((t, i) => g.fillText(t, x + iw, y + i * lh + lh / 2));
+  g.fillStyle = d === 0 && !line ? '#fff' : INK;
+  const say = (l, x0, yy) => { let xx = x0; for(const [t, f] of l.p){ g.font = fontOf(f); g.fillText(t, xx, yy); xx += g.measureText(t).width; } };
+  if((n.nw || n.nh) && !line){
+    const lw = Math.max(0, ...lines.map(l => l.w)), gx = p.x + (p.w - iw - lw) / 2;
+    if(icon){ g.font = fontOf(0); g.fillText(icon, gx, top + inner / 2); }
+    lines.forEach((l, i) => say(l, gx + iw + (lw - l.w) / 2, y + i * lh + lh / 2));
+  } else {
+    if(icon){ g.font = fontOf(0); g.fillText(icon, x, top + inner / 2); }
+    lines.forEach((l, i) => say(l, x + iw, y + i * lh + lh / 2));
+  }
   if(d > 0 && n.fold && n.kids.length){
     const cnt = String(countDesc(cur.nodes, id));
     g.font = '700 13px "Libre Franklin", system-ui, sans-serif';
