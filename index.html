@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Editor de mapas mentais</title>
-<meta name="claude:search" content="Ramo é um editor de mapas mentais no navegador, parecido com o MindMeister. Você parte de uma ideia central, cria ramos com Tab e Enter, navega pelas setas, arrasta ideias para qualquer lugar ou para outro ramo e formata com negrito e itálico nas palavras selecionadas, cores, formatos, emojis, imagens e balões redimensionáveis, com layout automático equilibrado e um botão que organiza o mapa no formato de uma folha A4 deitada. Tem tela inicial com a lista de mapas, busca, desfazer, zoom e salvamento automático, sobre um fundo branco e limpo.">
+<meta name="claude:search" content="Ramo é um editor de mapas mentais no navegador, parecido com o MindMeister. Você parte de uma ideia central, cria ramos com Tab e Enter, navega pelas setas, arrasta ideias para qualquer lugar ou para outro ramo e formata com negrito e itálico nas palavras selecionadas, cores, formatos, emojis, imagens e balões redimensionáveis, com layout automático equilibrado e um botão que organiza os ramos em volta da ideia central, no formato de uma folha A4 deitada. Tem tela inicial com a lista de mapas, busca, desfazer, zoom e salvamento automático, sobre um fundo branco e limpo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,500;1,600;1,800;1,900&display=swap">
@@ -463,7 +463,7 @@ body.pm .nd:not(.fold) .fd,body.pm .rz,body.pm .bz{display:none!important}
       <tr><td>Arrastar uma ideia</td><td>Solte em qualquer lugar e ela fica ali, com tudo o que sai dela</td></tr>
       <tr><td>Soltar sobre outra ideia</td><td>Vira filha dela; nas bordas de cima ou de baixo, muda só a ordem</td></tr>
       <tr><td>Arrastar a ideia central</td><td>Move só a ideia central; os ramos ficam onde estão</td></tr>
-      <tr><td>Varinha (no alto, à direita)</td><td>Organiza o mapa no formato de uma folha A4 deitada: ramos equilibrados dos dois lados, espaços iguais e sem as posições manuais (dá para desfazer)</td></tr>
+      <tr><td>Varinha (no alto, à direita)</td><td>Organiza o mapa no formato de uma folha A4 deitada: ramos em volta da ideia central, equilibrados dos dois lados, com espaços iguais e sem as posições manuais (dá para desfazer)</td></tr>
     </table>
   </div>
 </div>
@@ -565,6 +565,7 @@ function cleanMap(raw){
     const num = (v, a, b, d) => { v = Number(v); return Number.isFinite(v) ? Math.round(clamp(v, a, b) * 10) / 10 : d; };
     const two = (q, a1, b1, d1, a2, b2, d2) => Array.isArray(q) ? [num(q[0], a1, b1, d1), num(q[1], a2, b2, d2)] : [d1, d2];
     m.fit = {w: f.w === -1 || f.w === 1 ? f.w : 0, x: two(f.x, 16, 200, 64, 16, 160, 40), r: two(f.r, 2, 200, 22, 2, 80, 10), l: two(f.l, 2, 200, 22, 2, 80, 10)};
+    if(f.a) m.fit.a = 1;
   }
   for(const n of Object.values(nodes)) if(n.img){ m.imgs = m.imgs || {}; m.imgs[n.img.id] = pics[n.img.id]; }
   return m;
@@ -765,6 +766,25 @@ function computeLayout(m, sizeOf){
     let y = -t / 2;
     const edge = sd === 'r' ? rs.w / 2 + gapX(m, 0) : -(rs.w / 2 + gapX(m, 0));
     for(const k of ids){ place(k, edge, y + H.get(k) / 2); y += H.get(k) + gapY(m, 1, sd); }
+  }
+  /* organizado: cada ramo principal fica o mais perto possível da ideia central, formando um anel em volta dela.
+     Os de cima ficam logo acima dela e abrem as ideias para cima; os de baixo, para baixo; os do meio, na altura dela */
+  if(m.fit && m.fit.a){
+    const tops = N[m.root].kids.filter(k => P.has(k)), E0 = rs.w / 2 + gapX(m, 0), gmin = 18, rt = -rs.h / 2 - 12, rb = rs.h / 2 + 12, ring = [];
+    for(const k of tops){
+      const p = P.get(k), cy = p.y + p.h / 2, hh = H.get(k), top = cy - hh / 2, bot = cy + hh / 2;
+      const ny = Math.min(Math.max(0, top + p.h / 2), bot - p.h / 2);
+      p.y = ny - p.h / 2;
+      ring.push({k, p, ny, free: !(bot > rt && top < rb)});
+    }
+    const B = Math.max(rs.h, ...ring.map(r => Math.abs(r.ny))) * 1.06;
+    for(const {k, p, ny, free} of ring){
+      if(!free) continue;
+      const dx = E0 - (gmin + (E0 - gmin) * Math.sqrt(Math.max(0, 1 - (ny / B) ** 2)));
+      if(dx < 1) continue;
+      const sx = p.side === 'r' ? -dx : dx;
+      (function mv(id){ P.get(id).x += sx; const n = N[id]; if(n.fold) return; for(const c of n.kids) if(P.has(c)) mv(c); })(k);
+    }
   }
   /* posições manuais: cada ideia leva junto o que sai dela; a central se move sozinha */
   const shift = (id, ax, ay) => {
@@ -1609,7 +1629,7 @@ function organize(){
         const s = Math.min(PAGE_W / (W + 68), PAGE_H / (H + 16), 1);
         return s * pen * (1 - 0.006 * ch) * (1 - 0.05 * Math.abs(hr - hl) / Math.max(hr, hl, 1));
       };
-      const keep = (v, side) => { if(!best || v > best.v) best = {v, side: side(), c, w, sz, hOf, wOf, rs}; };
+      const keep = (v, side) => { if(!best || v > best.v) best = {v, side: side(), c, w, sz, hOf}; };
       if(n <= 14){
         for(let mask = 0; mask < 1 << n; mask++) keep(score(i => (mask >> i) & 1), () => Array.from({length: n}, (_, i) => !!((mask >> i) & 1)));
       } else {
@@ -1625,35 +1645,35 @@ function organize(){
       }
     }
   }
-  /* espaços finais: o lado mais baixo estica até a altura do outro; sobrando lugar, os dois esticam até o formato da folha */
-  const {c, w, side, hOf, wOf, rs} = best, g1 = 22 * c, g2 = 10 * c;
+  /* espaços finais: o lado mais baixo estica até a altura do outro; sobrando lugar, os dois esticam até o formato da folha.
+     As medidas saem do layout de verdade, já com os ramos em arco em volta da ideia central */
+  const {c, w, side, hOf, sz} = best, g1 = 22 * c, g2 = 10 * c, r1 = v => Math.round(v * 10) / 10;
+  tops.forEach((k, i) => { N[k].side = side[i] ? 'l' : 'r'; });
   const R = tops.filter((k, i) => !side[i]), Lf = tops.filter((k, i) => side[i]);
   const sideH = (ids, a, b) => ids.reduce((t, k, i) => t + hOf(k, b) + (i ? a : 0), 0);
-  const Wof = hx => rs.w + (R.length ? 64 * hx + Math.max(...R.map(k => wOf(k, 40 * hx))) : 0) + (Lf.length ? 64 * hx + Math.max(...Lf.map(k => wOf(k, 40 * hx))) : 0);
-  const Hp = W => (W + 68) * PAGE_H / PAGE_W - 16;
-  const H0 = Math.max(sideH(R, g1, g2), sideH(Lf, g1, g2), rs.h);
-  let hx = 1, Ht;
-  if(H0 <= Hp(Wof(1))){
-    hx = [0.8, 0.9].find(v => H0 <= Hp(Wof(v))) || 1;
-    Ht = Hp(Wof(hx));
-  } else {
-    const want = (H0 + 16) * PAGE_W / PAGE_H - 68;
-    let lo = 1, hi = 1.8;
-    if(Wof(hi) <= want) hx = hi;
-    else { for(let i = 0; i < 24; i++){ const mid = (lo + hi) / 2; if(Wof(mid) < want) lo = mid; else hi = mid; } hx = lo; }
-    Ht = H0;
-  }
   const gapsAt = k => [Math.min(100, g1 * (1 + 3 * k)), Math.min(32, g2 * (1 + k))];
-  const stretch = ids => {
+  const stretch = (ids, Ht) => {
     if(!ids.length || sideH(ids, ...gapsAt(0)) >= Ht) return gapsAt(0);
     if(sideH(ids, ...gapsAt(12)) <= Ht) return gapsAt(12);
     let lo = 0, hi = 12;
     for(let i = 0; i < 30; i++){ const mid = (lo + hi) / 2; if(sideH(ids, ...gapsAt(mid)) < Ht) lo = mid; else hi = mid; }
     return gapsAt(lo);
   };
-  const r1 = v => Math.round(v * 10) / 10;
-  tops.forEach((k, i) => { N[k].side = side[i] ? 'l' : 'r'; });
-  cur.fit = {w, x: [r1(64 * hx), r1(40 * hx)], r: stretch(R).map(r1), l: stretch(Lf).map(r1)};
+  const mk = (gr, gl, hx) => ({w, a: 1, x: [r1(64 * hx), r1(40 * hx)], r: gr.map(r1), l: gl.map(r1)});
+  const box = f => { const b = computeLayout(Object.assign({}, cur, {fit: f}), id => sz.get(id)).b; return {W: b.x1 - b.x0, H: b.y1 - b.y0}; };
+  const Hp = W => (W + 68) * PAGE_H / PAGE_W - 16, base = [g1, g2];
+  let f = mk(base, base, 1), b = box(f);
+  if(b.H <= Hp(b.W)){
+    for(const hx of [0.8, 0.9]){ const t = mk(base, base, hx), tb = box(t); if(tb.H <= Hp(tb.W)){ f = t; b = tb; break; } }
+    const hx = f.x[1] / 40;
+    for(let it = 0; it < 4; it++){ const Ht = Hp(b.W); f = mk(stretch(R, Ht), stretch(Lf, Ht), hx); b = box(f); }
+  } else {
+    const Ht = Math.max(sideH(R, g1, g2), sideH(Lf, g1, g2)), gr = stretch(R, Ht), gl = stretch(Lf, Ht), want = (b.H + 16) * PAGE_W / PAGE_H - 68;
+    let lo = 1, hi = 1.8;
+    if(box(mk(gr, gl, hi)).W <= want) f = mk(gr, gl, hi);
+    else { for(let i = 0; i < 22; i++){ const mid = (lo + hi) / 2; if(box(mk(gr, gl, mid)).W < want) lo = mid; else hi = mid; } f = mk(gr, gl, lo); }
+  }
+  cur.fit = f;
   render(); fit();
   if(snapState() === before){ undo.pop(); updateUndo(); toast('O mapa já está organizado.'); return; }
   changed();
